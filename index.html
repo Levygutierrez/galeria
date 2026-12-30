@@ -54,6 +54,12 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 40px}
 .hero{text-align:center;padding:36px 8px 24px}
 .hero h1{margin:0 0 10px;font-size:2rem}
 .hero p{margin:0 auto;max-width:560px;color:var(--muted);line-height:1.5}
+#hq{display:block;width:min(250px,100%);margin:18px 0 0!important;padding:7px 10px;font-size:.85rem}
+.cat{border-bottom:2px solid var(--acc)}
+.ph{border-bottom:2px solid var(--acc)}
+.item-option{position:absolute;top:42px;right:6px;z-index:2;background:rgba(0,0,0,.58);color:#fff;border:0;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;cursor:pointer;font-size:15px}
+.cat .folder-desc-option{position:absolute;right:6px;top:6px;z-index:2;background:rgba(0,0,0,.58);color:#fff;border:0;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;cursor:pointer}
+.cat{position:relative}
 h2{font-size:1.2rem;margin:32px 0 12px;border-bottom:2px solid var(--acc);padding-bottom:6px}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .cat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0;cursor:pointer;text-align:left;overflow:hidden;font:inherit;color:inherit}
@@ -435,8 +441,9 @@ const allPaths = p => kids(p).flatMap(c=>[c,...allPaths(c)]);
 function card(p,sp){
   const fs=inside(p), last=p.n[p.n.length-1];
   const cover=fs[0]||{id:last.length+3,w:400,h:300};
-  const desc=(sp&&p.n.length>1)?p.n.slice(0,-1).map(dn).join(" › "):descOf(p);
-  return `<button class="cat" data-r="${route(p)}"><img src="${imgSrc(cover)}" alt=""><div><b>${folderName(p)}</b>${desc?`<em>${desc}</em>`:""}<span>${fs.length} ${t(fs.length===1?"foto":"fotos")}</span></div>${UPA&&DB?`<span class="rename-item" data-rename-folder="${route(p)}" role="button" tabindex="0" title="Renomear álbum/pasta">✎</span>`:""}</button>`;
+  const key=route(p), saved=(PMETA[key]&&PMETA[key].desc)||"";
+  const desc=saved||(sp&&p.n.length>1)?(saved||(p.n.slice(0,-1).map(dn).join(" › "))):descOf(p);
+  return `<button class="cat" data-r="${key}"><img src="${imgSrc(cover)}" alt=""><div><b>${folderName(p)}</b>${desc?`<em>${desc}</em>`:""}<span>${fs.length} ${t(fs.length===1?"foto":"fotos")}</span></div>${UPA&&DB?`<span class="rename-item" data-rename-folder="${key}" role="button" tabindex="0" title="Renomear álbum/pasta">✎</span><span class="folder-desc-option" data-folder-desc="${key}" role="button" tabindex="0" title="Editar descrição">☰</span>`:""}</button>`;
 }
 // ===== REDES SOCIAIS =====
 const ICON={
@@ -500,6 +507,8 @@ function render(){
   $("redes").hidden = !home;
   if(home) renderRedes();
   document.querySelectorAll("#cards .cat").forEach(b=>b.onclick=async e=>{
+    const descEdit=e.target.closest("[data-folder-desc]");
+    if(descEdit){ e.stopPropagation(); const key=descEdit.dataset.folderDesc; const folder=allPaths(null).find(x=>route(x)===key); if(!folder) return; const old=(PMETA[key]&&PMETA[key].desc)||descOf(folder)||""; const value=prompt("Descrição do álbum:",old); if(value===null) return; try{ await DB.collection("pastas").doc(key).set({desc:value.trim()},{merge:true}); PMETA[key]={...(PMETA[key]||{}),desc:value.trim()}; render(); }catch(err){alert("Não foi possível salvar a descrição: "+(err.message||err));} return; }
     const edit=e.target.closest("[data-rename-folder]");
     if(edit){ e.stopPropagation(); const key=edit.dataset.renameFolder; const folder=allPaths(null).find(x=>route(x)===key); if(!folder) return;
       const nome=(prompt("Novo nome do álbum/pasta:",folderName(folder))||"").trim().slice(0,60); if(!nome||nome===folderName(folder)) return;
@@ -526,7 +535,7 @@ function render(){
     if([...target.options].some(o=>o.value===previous)) target.value=previous;
   }
   $("grid").innerHTML = list.map((f,i)=>
-    `<div class="ph" data-i="${i}"><img loading="lazy" src="${imgSrc(f)}" alt="${photoTitle(f)}"><span class="wm"></span>${UPA&&DB?`<input class="bulkcheck" type="checkbox" data-select-photo="${i}" aria-label="Selecionar foto" ${selectedPhotos.has(String(f.id))?"checked":""}><button class="rename-item" type="button" data-rename-photo="${i}" title="Renomear foto">✎</button>`:""}<button class="heart ${favs.has(String(f.id))?"on":""}" data-id="${f.id}" aria-label="Favoritar">♥</button><div class="cap">${photoTitle(f)}</div></div>`
+    `<div class="ph" data-i="${i}"><img loading="lazy" src="${imgSrc(f)}" alt="${photoTitle(f)}"><span class="wm"></span>${UPA&&DB?`<input class="bulkcheck" type="checkbox" data-select-photo="${i}" aria-label="Selecionar foto" ${selectedPhotos.has(String(f.id))?"checked":""}><button class="rename-item" type="button" data-rename-photo="${i}" title="Renomear foto">✎</button><button class="item-option" type="button" data-photo-desc="${i}" title="Editar descrição">☰</button>`:""}<button class="heart ${favs.has(String(f.id))?"on":""}" data-id="${f.id}" aria-label="Favoritar">♥</button><div class="cap">${photoTitle(f)}</div></div>`
   ).join("");
   updateBulkUI();
   $("empty").hidden = list.length>0;
@@ -553,6 +562,9 @@ function render(){
       render(); return;
     }
     if(e.target.closest("[data-select-photo]")){ e.stopPropagation(); const f=state.list[+e.target.closest("[data-select-photo]").dataset.selectPhoto]; const id=String(f.id); e.target.checked?selectedPhotos.add(id):selectedPhotos.delete(id); if(selectedPhotos.size===0) selectionMode=false; render(); return; }
+    if(e.target.closest("[data-photo-desc]")){
+      e.stopPropagation(); const f=state.list[+e.target.closest("[data-photo-desc]").dataset.photoDesc]; const old=metaOf(f).desc; const value=prompt("Descrição da foto:",old); if(value===null) return; try{ await DB.collection("meta").doc(pidOf(f)).set({desc:value.trim()},{merge:true}); META[pidOf(f)]={...(META[pidOf(f)]||{}),desc:value.trim()}; if($("lb").classList.contains("open")) showMeta(f); render(); }catch(err){alert("Não foi possível salvar a descrição: "+(err.message||err));} return;
+    }
     if(e.target.closest("[data-rename-photo]")){
       e.stopPropagation(); const f=state.list[+e.target.closest("[data-rename-photo]").dataset.renamePhoto];
       const nome=(prompt("Novo nome da foto:",photoTitle(f))||"").trim().slice(0,160); if(!nome||nome===photoTitle(f)) return;
