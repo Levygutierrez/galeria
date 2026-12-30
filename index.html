@@ -158,7 +158,9 @@ body.organizando .ph img{height:100%;object-fit:cover}
 #capadlg{width:min(520px,92vw);max-height:80vh;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:system-ui,sans-serif}
 #capadlg::backdrop{background:#000c}
 #capadlg div{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin:10px 0}
-#capadlg img{width:100%;aspect-ratio:2/3;object-fit:cover;cursor:pointer;border-radius:6px}
+#capadlg div button{padding:0;border:0;background:none;cursor:pointer}
+#capadlg img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px}
+body.lock #thumbs img{pointer-events:auto}
 </style>
 </head>
 <body>
@@ -463,7 +465,7 @@ function card(p,sp){
   const key=route(p), saved=(PMETA[key]&&PMETA[key].desc)||"";
   const desc=saved||(sp&&p.n.length>1)?(saved||(p.n.slice(0,-1).map(dn).join(" › "))):descOf(p);
   const salvo=PMETA[key]&&PMETA[key].capaPos, pos=salvo||{x:50,y:50};
-  return `<button class="cat${salvo?" adj":""}" data-r="${key}" style="--cover-x:${Number(pos.x??50)}%;--cover-y:${Number(pos.y??50)}%"><img src="${imgSrc(cover)}" alt=""><div class="cat-info"><b>${folderName(p)}</b>${desc?`<em>${desc}</em>`:""}<span class="count">${fs.length} ${t(fs.length===1?"foto":"fotos")}</span></div>${UPA&&DB?`<span class="rename-item" data-rename-folder="${key}" role="button" tabindex="0" title="Renomear álbum">✎</span><span class="folder-desc-option" data-folder-desc="${key}" role="button" tabindex="0" title="Editar descrição">☰</span>${fs.length?`<span class="cover-option" data-capa="${key}" role="button" tabindex="0" title="Escolher capa">🖼</span>`:""}`:""}</button>`;
+  return `<button class="cat${salvo?" adj":""}" data-r="${key}" style="--cover-x:${Number(pos.x??50)}%;--cover-y:${Number(pos.y??50)}%"><img src="${imgSrc(cover)}" alt=""><div class="cat-info"><b>${folderName(p)}</b>${desc?`<em>${desc}</em>`:""}<span class="count">${fs.length} ${t(fs.length===1?"foto":"fotos")}</span></div>${UPA&&DB?`<span class="rename-item" data-rename-folder="${key}" role="button" tabindex="0" title="Renomear álbum">✎</span><span class="folder-desc-option" data-folder-desc="${key}" role="button" tabindex="0" title="Editar descrição">☰</span>${fs.length?`<span class="cover-option" data-capa="${key}" role="button" tabindex="0" title="Escolher capa" aria-label="Escolher capa"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01"/></svg></span>`:""}`:""}</button>`;
 }
 // ===== REDES SOCIAIS =====
 const ICON={
@@ -651,15 +653,16 @@ function escolherCapa(key){
   let d=$("capadlg");
   if(!d){ d=document.createElement("dialog"); d.id="capadlg"; document.body.appendChild(d); }
   d.innerHTML='<strong>Toque na foto para usar como capa</strong><div></div><button class="btn" type="button">Cancelar</button>';
-  d.querySelector("button").onclick=()=>d.close();
+  d.querySelector(":scope>button").onclick=()=>d.close();
   d.querySelector("div").append(...inside(folder).map(f=>{
-    const im=document.createElement("img"); im.loading="lazy"; im.src=imgSrc(f); im.alt=photoTitle(f);
-    im.onclick=async()=>{
+    const bt=document.createElement("button"); bt.type="button"; bt.setAttribute("aria-label",photoTitle(f));
+    const im=bt.appendChild(document.createElement("img")); im.loading="lazy"; im.src=imgSrc(f); im.alt="";
+    bt.onclick=async()=>{
       const v={capa:String(f.id),capaPos:null};
       try{ await DB.collection("pastas").doc(key).set(v,{merge:true}); PMETA[key]={...(PMETA[key]||{}),...v}; d.close(); render(); }
       catch(err){ alert("Não foi possível salvar a capa: "+(err.message||err)); }
     };
-    return im;
+    return bt;
   }));
   d.showModal();
 }
