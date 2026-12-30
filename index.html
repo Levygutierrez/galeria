@@ -147,6 +147,18 @@ body.selection-mode .ph{outline:2px solid var(--acc);outline-offset:2px}
 #bulkbar[hidden]{display:none!important}
 #bulkbar button,#bulkbar select{min-height:36px}
 
+#tools2 .tools{margin:0 0 0 auto;gap:4px;flex-wrap:nowrap}
+#tools2 input[type=search]{flex:none;width:120px;min-width:0;padding:6px 8px;font-size:16px;height:32px}
+body.organizando .ph{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;outline:1px dashed var(--acc);cursor:grab}
+body.organizando .ph button,body.organizando .ph input{display:none}
+body.organizando .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}
+body.organizando .ph{margin:0;aspect-ratio:2/3}
+body.organizando .ph img{height:100%;object-fit:cover}
+.ph.levando{opacity:.45}.ph.alvo{outline:4px solid var(--acc)}
+#capadlg{width:min(520px,92vw);max-height:80vh;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:system-ui,sans-serif}
+#capadlg::backdrop{background:#000c}
+#capadlg div{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin:10px 0}
+#capadlg img{width:100%;aspect-ratio:2/3;object-fit:cover;cursor:pointer;border-radius:6px}
 </style>
 </head>
 <body>
@@ -180,6 +192,8 @@ body.selection-mode .ph{outline:2px solid var(--acc);outline-offset:2px}
     </div>
   <div id="tools2"><div id="upwrap" hidden style="margin:10px 0 4px;font-family:system-ui,sans-serif"><input id="upsrc" maxlength="120" style="display:block;margin-bottom:8px;width:min(360px,100%);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit"><label class="btn ib" title="Enviar fotos" aria-label="Enviar fotos"><span aria-hidden="true">+</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01" /></svg><span data-i="enviar" hidden>Enviar fotos para este álbum</span><input type="file" id="upfile" accept="image/*" multiple hidden></label> <span id="upmsg" style="color:var(--muted);font-size:.85rem;margin-left:8px"></span></div>
   <div id="albwrap" hidden style="margin:10px 0"><button class="btn ib" type="button" id="albnew" title="Criar álbum" aria-label="Criar álbum"><span aria-hidden="true">+</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg></button> <button class="btn" type="button" id="albdel" hidden>Excluir álbum</button></div>
+  <button class="btn" type="button" id="orgbtn" hidden>⇅ Organizar</button>
+  <div class="tools" id="tools"><input type="search" id="q" placeholder="Buscar por título…"><button class="btn" type="button" id="favBtn" title="Favoritas" aria-label="Favoritas">♥</button><button class="btn" type="button" id="allBtn" title="Limpar" aria-label="Limpar">✕</button></div>
   </div>
   <div id="cardswrap">
     <h2 id="cardsh">Categorias</h2>
@@ -188,11 +202,6 @@ body.selection-mode .ph{outline:2px solid var(--acc);outline-offset:2px}
   <section id="wlpage" hidden></section>
   <div id="phwrap">
     <h2 id="photoshead">Fotos recentes</h2>
-    <div class="tools" id="tools">
-      <input type="search" id="q" placeholder="Buscar por título…">
-      <button class="btn" id="favBtn" data-i="fav">♥ Favoritas</button>
-      <button class="btn" id="allBtn" data-i="limpar">Limpar</button>
-    </div>
     <div id="bulkbar" hidden style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-family:system-ui,sans-serif">
       <label style="display:flex;align-items:center;gap:7px"><input type="checkbox" id="selectall"> <span>Selecionar tudo</span></label>
       <span id="selectedcount" style="color:var(--muted);font-size:.88rem">0 selecionadas</span>
@@ -449,11 +458,12 @@ const photoTitle = f => (META[pidOf(f)]&&META[pidOf(f)].titulo)||f.titulo;
 const allPaths = p => kids(p).flatMap(c=>[c,...allPaths(c)]);
 function card(p,sp){
   const fs=inside(p), last=p.n[p.n.length-1];
-  const cover=fs[0]||{id:last.length+3,w:400,h:600};
+  const escolhida=PMETA[route(p)]&&PMETA[route(p)].capa;
+  const cover=fs.find(f=>String(f.id)===escolhida)||ordenar(fs,route(p))[0]||{id:last.length+3,w:400,h:600};
   const key=route(p), saved=(PMETA[key]&&PMETA[key].desc)||"";
   const desc=saved||(sp&&p.n.length>1)?(saved||(p.n.slice(0,-1).map(dn).join(" › "))):descOf(p);
   const salvo=PMETA[key]&&PMETA[key].capaPos, pos=salvo||{x:50,y:50};
-  return `<button class="cat${salvo?" adj":""}" data-r="${key}" style="--cover-x:${Number(pos.x??50)}%;--cover-y:${Number(pos.y??50)}%"><img src="${imgSrc(cover)}" alt=""><div class="cat-info"><b>${folderName(p)}</b>${desc?`<em>${desc}</em>`:""}<span class="count">${fs.length} ${t(fs.length===1?"foto":"fotos")}</span></div>${UPA&&DB?`<span class="rename-item" data-rename-folder="${key}" role="button" tabindex="0" title="Renomear álbum">✎</span><span class="folder-desc-option" data-folder-desc="${key}" role="button" tabindex="0" title="Editar descrição">☰</span>`:""}</button>`;
+  return `<button class="cat${salvo?" adj":""}" data-r="${key}" style="--cover-x:${Number(pos.x??50)}%;--cover-y:${Number(pos.y??50)}%"><img src="${imgSrc(cover)}" alt=""><div class="cat-info"><b>${folderName(p)}</b>${desc?`<em>${desc}</em>`:""}<span class="count">${fs.length} ${t(fs.length===1?"foto":"fotos")}</span></div>${UPA&&DB?`<span class="rename-item" data-rename-folder="${key}" role="button" tabindex="0" title="Renomear álbum">✎</span><span class="folder-desc-option" data-folder-desc="${key}" role="button" tabindex="0" title="Editar descrição">☰</span>${fs.length?`<span class="cover-option" data-capa="${key}" role="button" tabindex="0" title="Escolher capa">🖼</span>`:""}`:""}</button>`;
 }
 // ===== REDES SOCIAIS =====
 const ICON={
@@ -519,6 +529,8 @@ function render(){
   document.querySelectorAll("#cards .cat").forEach(b=>b.onclick=async e=>{
     const descEdit=e.target.closest("[data-folder-desc]");
     if(descEdit){ e.stopPropagation(); const key=descEdit.dataset.folderDesc; const folder=allPaths(null).find(x=>route(x)===key); if(!folder) return; const old=(PMETA[key]&&PMETA[key].desc)||descOf(folder)||""; const value=prompt("Descrição do álbum:",old); if(value===null) return; try{ await DB.collection("pastas").doc(key).set({desc:value.trim()},{merge:true}); PMETA[key]={...(PMETA[key]||{}),desc:value.trim()}; render(); }catch(err){alert("Não foi possível salvar a descrição: "+(err.message||err));} return; }
+    const capa=e.target.closest("[data-capa]");
+    if(capa){ e.stopPropagation(); escolherCapa(capa.dataset.capa); return; }
     const edit=e.target.closest("[data-rename-folder]");
     if(edit){ e.stopPropagation(); const key=edit.dataset.renameFolder; const folder=allPaths(null).find(x=>route(x)===key); if(!folder) return;
       const nome=(prompt("Novo nome do álbum:",folderName(folder))||"").trim().slice(0,60); if(!nome||nome===folderName(folder)) return;
@@ -534,7 +546,13 @@ function render(){
   let list = home ? FOTOS : (filtering ? inside(p) : inside(p).filter(f=>lv(f,p.k).length===p.n.length));
   list = list.filter(f=>(!q||norm(lv(f,f.album?"a":"c").join(" ")+" "+photoTitle(f)).includes(q))&&(!state.onlyFav||favs.has(String(f.id))));
   if(home && !filtering) list=[];
+  if(!home&&!filtering) list=ordenar(list,route(p));
   state.list=list;
+  const podeOrg=!!(UPA&&DB&&!home&&!filtering&&list.length>1);
+  if(!podeOrg) organizando=false;
+  if(organizando) selectionMode=false;
+  $("orgbtn").hidden=!podeOrg; $("orgbtn").textContent=organizando?"✓ Concluir":"⇅ Organizar";
+  document.body.classList.toggle("organizando",organizando);
   $("photoshead").textContent = t(filtering?"resultados":"fotos_h");
   $("phwrap").hidden = !(list.length>0||filtering);
   $("none").hidden = !(ks.length===0 && list.length===0 && !filtering && !home);
@@ -592,13 +610,14 @@ function render(){
     openLb(+el.dataset.i);
     };
   });
+  if(organizando) document.querySelectorAll("#grid .ph").forEach(arrastarFoto);
 }
 // Segure a capa e deslize para reposicionar; solte para salvar
 function arrastarCapa(b){
   const abrir=b.onclick; let timer, ativo=false, moveu=false, x0, y0, ini, pos;
   const ler=v=>parseFloat(b.style.getPropertyValue(v)), lim=n=>Math.round(Math.max(0,Math.min(100,n)));
   b.onpointerdown=e=>{
-    if(e.button||e.target.closest("[data-rename-folder],[data-folder-desc]")) return;
+    if(e.button||e.target.closest("[data-rename-folder],[data-folder-desc],[data-capa]")) return;
     moveu=false; x0=e.clientX; y0=e.clientY;
     timer=setTimeout(()=>{ ativo=true; ini={x:ler("--cover-x"),y:ler("--cover-y")}; pos=ini; b.classList.add("drag","adj"); try{b.setPointerCapture(e.pointerId);}catch(x){} navigator.vibrate&&navigator.vibrate(30); },450);
   };
@@ -620,6 +639,57 @@ function arrastarCapa(b){
   b.addEventListener("touchmove",e=>{ if(ativo) e.preventDefault(); },{passive:false});
   b.oncontextmenu=e=>e.preventDefault();
   b.onclick=e=>{ if(b.dataset.segurou){ e.preventDefault(); return; } abrir.call(b,e); };
+}
+let organizando=false;
+function ordenar(arr,key){
+  const o=(PMETA[key]&&PMETA[key].ordem)||[];
+  const r=f=>{const i=o.indexOf(String(f.id)); return i<0?1e9:i;};
+  return [...arr].sort((a,b)=>r(a)-r(b));
+}
+function escolherCapa(key){
+  const folder=allPaths(null).find(x=>route(x)===key); if(!folder) return;
+  let d=$("capadlg");
+  if(!d){ d=document.createElement("dialog"); d.id="capadlg"; document.body.appendChild(d); }
+  d.innerHTML='<strong>Toque na foto para usar como capa</strong><div></div><button class="btn" type="button">Cancelar</button>';
+  d.querySelector("button").onclick=()=>d.close();
+  d.querySelector("div").append(...inside(folder).map(f=>{
+    const im=document.createElement("img"); im.loading="lazy"; im.src=imgSrc(f); im.alt=photoTitle(f);
+    im.onclick=async()=>{
+      const v={capa:String(f.id),capaPos:null};
+      try{ await DB.collection("pastas").doc(key).set(v,{merge:true}); PMETA[key]={...(PMETA[key]||{}),...v}; d.close(); render(); }
+      catch(err){ alert("Não foi possível salvar a capa: "+(err.message||err)); }
+    };
+    return im;
+  }));
+  d.showModal();
+}
+function arrastarFoto(el){
+  let timer, ativo=false, alvo=null, x0, y0;
+  const limpar=()=>{ clearTimeout(timer); ativo=false; el.classList.remove("levando"); if(alvo) alvo.classList.remove("alvo"); alvo=null; };
+  el.onclick=e=>e.preventDefault();
+  el.onpointerdown=e=>{
+    if(e.button) return; x0=e.clientX; y0=e.clientY;
+    timer=setTimeout(()=>{ ativo=true; el.classList.add("levando"); try{el.setPointerCapture(e.pointerId);}catch(x){} navigator.vibrate&&navigator.vibrate(30); },250);
+  };
+  el.onpointermove=e=>{
+    if(!ativo){ if(Math.hypot(e.clientX-x0,e.clientY-y0)>8) clearTimeout(timer); return; }
+    if(e.clientY<90) scrollBy({top:-14,behavior:"instant"}); else if(e.clientY>innerHeight-90) scrollBy({top:14,behavior:"instant"});
+    const t=document.elementFromPoint(e.clientX,e.clientY)?.closest(".ph");
+    if(alvo) alvo.classList.remove("alvo");
+    alvo=t&&t!==el?t:null; if(alvo) alvo.classList.add("alvo");
+  };
+  el.onpointerup=async()=>{
+    const destino=ativo&&alvo?+alvo.dataset.i:null; limpar();
+    if(destino===null) return;
+    const ids=state.list.map(f=>String(f.id)), [id]=ids.splice(+el.dataset.i,1);
+    ids.splice(destino,0,id);
+    const key=route(state.path);
+    try{ await DB.collection("pastas").doc(key).set({ordem:ids},{merge:true}); PMETA[key]={...(PMETA[key]||{}),ordem:ids}; rebuild(true); }
+    catch(err){ alert("Não foi possível salvar a ordem: "+(err.message||err)); }
+  };
+  el.onpointercancel=limpar; el.onpointerleave=()=>{ if(!ativo) clearTimeout(timer); };
+  el.addEventListener("touchmove",e=>{ if(ativo) e.preventDefault(); },{passive:false});
+  el.oncontextmenu=e=>e.preventDefault();
 }
 function updateBulkUI(){
   const visible=state.list||[], ids=visible.map(f=>String(f.id));
@@ -690,6 +760,7 @@ document.addEventListener("keydown",e=>{
 });
 $("q").oninput=e=>{state.q=e.target.value;$("hq").value=state.q;render();};
 $("hq").oninput=e=>{state.q=e.target.value;$("q").value=state.q;render();};
+$("orgbtn").onclick=()=>{organizando=!organizando;selectedPhotos.clear();selectionMode=false;render();};
 $("favBtn").onclick=()=>{state.onlyFav=!state.onlyFav;render();};
 $("allBtn").onclick=()=>{state.q="";state.onlyFav=false;$("q").value="";$("hq").value="";render();};
 // Cada pasta é uma página com link próprio (#nome)
@@ -738,8 +809,9 @@ document.addEventListener("dragstart",e=>{ if(PROTECAO.menu && e.target.tagName=
 function rebuild(r){
   FOTOS.length=0;
   FOTOS.push(...BASE_ALL.filter(f=>!OCULT.has(String(f.id))), ...UPS);
-  const cnt={};
-  FOTOS.forEach(f=>{
+  const cnt={}, grupos={};
+  FOTOS.forEach(f=>{const key=route({k:f.album?"a":"c",n:lv(f,f.album?"a":"c")}); (grupos[key]=grupos[key]||[]).push(f);});
+  Object.entries(grupos).flatMap(([key,g])=>ordenar(g,key)).forEach(f=>{
     const L=lv(f,f.album?"a":"c"), k=L.join("/");
     cnt[k]=(cnt[k]||0)+1;
     const proprio=f.up&&f.orig&&f.orig!=="Foto"&&!/\s\d{3}$/.test(f.orig)?f.orig:"";
