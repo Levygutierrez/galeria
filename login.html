@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1FA2BF">
+<title>Entrar — Galeria William Levy</title>
+<style>
+:root{color-scheme:dark;--bg:#162231;--text:#E6EFF1;--muted:#B9C1C8;--card:#1F3145;--line:#6581A4;--acc:#1FA2BF}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.5}
+a{color:inherit}
+.serif{font-family:Georgia,'Times New Roman',serif}
+
+/* Painel visual (desktop) */
+.visual{display:none;margin:0;position:relative;flex:1 1 55%;overflow:hidden;background:#0d1620}
+.visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85;animation:settle 1.4s ease-out both}
+.visual::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#16223100 35%,#162231e6 100%)}
+.visual figcaption{position:absolute;left:48px;right:48px;bottom:44px;z-index:1;display:flex;flex-direction:column;gap:10px}
+.visual .mark{font-family:Georgia,serif;font-size:clamp(34px,3.6vw,52px);line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.visual .mark em{font-style:italic;color:var(--acc)}
+.frame-no{display:flex;align-items:center;gap:10px;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.frame-no::before{content:"";width:28px;height:1px;background:var(--acc)}
+
+/* Coluna do formulário */
+.panel{flex:1 1 45%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:28px;padding:72px 24px 32px;min-width:0}
+.wrap{width:min(400px,100%);display:flex;flex-direction:column;gap:28px}
+.brand{font-family:Georgia,serif;font-size:20px;letter-spacing:.02em;text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand .dot{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.head{display:flex;flex-direction:column;gap:8px}
+.eyebrow{color:var(--acc);font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2em}
+.head h1{font-family:Georgia,serif;font-weight:400;font-size:40px;line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{color:var(--muted);font-size:15px;line-height:1.6;margin:0;text-wrap:pretty}
+
+form{display:flex;flex-direction:column;gap:18px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field[hidden]{display:none}
+.field label{font-size:13px;font-weight:600;color:var(--text)}
+.input{position:relative;display:flex}
+.field input{width:100%;padding:14px 16px;border:1px solid #6581A480;border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:16px;outline:none;transition:border-color .15s,box-shadow .15s}
+.field input::placeholder{color:#B9C1C899}
+.field input:hover{border-color:var(--line)}
+.field input:focus-visible{border-color:var(--acc);box-shadow:0 0 0 3px #1FA2BF40}
+.input input{padding-right:52px}
+.reveal{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.reveal:hover{color:var(--text)}
+.reveal:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.reveal svg{width:20px;height:20px}
+.reveal .off{display:none}.reveal[aria-pressed="true"] .on{display:none}.reveal[aria-pressed="true"] .off{display:block}
+
+.row{display:flex;justify-content:flex-end;font-size:13px;margin-top:-6px}
+.row a,.bottom a{color:var(--acc);text-decoration:none;font-weight:600}
+.row a:hover,.bottom a:hover{text-decoration:underline;text-underline-offset:3px}
+#submitButton{width:100%;border:0;border-radius:12px;padding:15px;background:var(--acc);color:var(--bg);font:700 15px/1.2 system-ui,sans-serif;cursor:pointer;transition:filter .15s,transform .15s}
+#submitButton:hover{filter:brightness(1.1)}
+#submitButton:active{transform:translateY(1px)}
+#submitButton:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+#submitButton:disabled{opacity:.65;cursor:wait}
+.message{display:none;padding:12px 14px;border-radius:10px;font-size:14px;line-height:1.5}
+.message.error{display:block;background:#7e294033;border:1px solid #e65d7b80;color:var(--text)}
+.message.success{display:block;background:#24654b33;border:1px solid #76e0bd80;color:var(--text)}
+.bottom{color:var(--muted);font-size:14px;margin:0;padding-top:22px;border-top:1px solid #6581A440}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;text-decoration:none}
+.back:hover{color:var(--text)}
+
+.langbtn{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));right:16px;z-index:2;display:flex;align-items:center;gap:6px;font:600 12px system-ui,sans-serif;padding:7px 10px;border-radius:999px;border:1px solid #6581A480;background:var(--card);color:var(--text);cursor:pointer}
+.langbtn:hover{border-color:var(--line)}
+.langbtn:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.langbtn svg{width:16px;height:16px}
+.langbtn select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+
+.wrap>*{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.wrap>*:nth-child(2){animation-delay:.06s}.wrap>*:nth-child(3){animation-delay:.12s}.wrap>*:nth-child(4){animation-delay:.18s}.wrap>*:nth-child(5){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes settle{from{opacity:0;transform:scale(1.06)}to{opacity:.85;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+@media(min-width:900px){
+  .visual{display:block;position:sticky;top:0;height:100vh;height:100dvh}
+  .panel{padding:64px 48px}
+}
+@media(max-width:480px){.head h1{font-size:34px}.panel{padding-top:68px}}
+</style>
+</head>
+<body>
+<label class="langbtn" title="Idioma"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></svg><span id="langcode">ES</span><select id="lang" aria-label="Idioma"><option value="es">Español</option><option value="pt">Português</option><option value="en">English</option><option value="it">Italiano</option></select></label>
+<figure class="visual" aria-hidden="true">
+  <img src="img/login-lightbox.jpg" alt="">
+  <figcaption>
+    <span class="frame-no">Galeria · Archivo</span>
+    <p class="mark">Galeria <em>William Levy</em></p>
+  </figcaption>
+</figure>
+<main class="panel">
+  <div class="wrap">
+  <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span>Galeria William Levy</a>
+  <header class="head">
+    <div class="eyebrow">BIENVENIDO</div>
+    <h1>Mi cuenta</h1>
+    <p class="sub">Entra para comentar y dar me gusta a las fotos.</p>
+  </header>
+    <form id="loginForm">
+      <div class="field" id="nameField" hidden>
+        <label for="username">Nombre</label>
+        <input id="username" maxlength="30" autocomplete="nickname">
+      </div>
+      <div class="field">
+        <label for="email">Correo</label>
+        <input id="email" type="email" placeholder="tu@correo.com" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="password">Contraseña</label>
+        <div class="input">
+          <input id="password" type="password" placeholder="Escribe tu contraseña" autocomplete="current-password" required>
+          <button type="button" class="reveal" id="reveal" aria-pressed="false" aria-controls="password" aria-label="Mostrar contraseña">
+            <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="row">
+        <a href="#" id="forgot">Olvidé mi contraseña</a>
+      </div>
+      <button id="submitButton" type="submit">Iniciar sesión</button>
+      <div id="message" class="message" role="status"></div>
+    </form>
+    <p class="bottom">¿Cuenta nueva o existente? <a href="#" id="toggle">Crear cuenta</a></p>
+    <a class="back" href="index.html">← Volver a la galería</a>
+  </div>
+</main>
+
+<!-- Para ativar a autenticação, configure as credenciais do seu projeto Supabase abaixo. -->
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://zecoclyihrlqgkmawwrp.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_ODipoW4pcTPDCIgejxgvSA_6WyluHw5';
+
+// Idiomas: texto em espanhol -> [português, inglês, italiano]
+const T = {
+ 'BIENVENIDO':['BEM-VINDO','WELCOME','BENVENUTO'],
+ 'Mi cuenta':['Minha conta','My account','Il mio account'],
+ 'Entra para comentar y dar me gusta a las fotos.':['Entre para comentar e curtir as fotos.','Sign in to comment on and like photos.','Accedi per commentare e mettere mi piace alle foto.'],
+ 'Nombre':['Nome','Name','Nome'],
+ 'Correo':['E-mail','Email','E-mail'],
+ 'Contraseña':['Senha','Password','Password'],
+ 'tu@correo.com':['voce@email.com','you@email.com','tu@email.com'],
+ 'Escribe tu contraseña':['Digite sua senha','Enter your password','Inserisci la password'],
+ 'Olvidé mi contraseña':['Esqueci minha senha','Forgot my password','Password dimenticata'],
+ 'Iniciar sesión':['Entrar','Sign in','Accedi'],
+ '¿Cuenta nueva o existente?':['Conta nova ou existente?','New or existing account?','Account nuovo o esistente?'],
+ 'Crear cuenta':['Criar conta','Create account','Crea account'],
+ 'Ya tengo cuenta (entrar)':['Já tenho conta (entrar)','I have an account (sign in)','Ho già un account (accedi)'],
+ 'Ya tengo cuenta':['Já tenho conta','I have an account','Ho già un account'],
+ '← Volver a la galería':['← Voltar para a galeria','← Back to the gallery','← Torna alla galleria'],
+ 'Espera...':['Aguarde...','Please wait...','Attendi...'],
+ '¡Cuenta creada! Confírmala con el enlace enviado a tu correo.':['Conta criada! Confirme pelo link enviado ao seu e-mail.','Account created! Confirm it with the link sent to your email.','Account creato! Confermalo con il link inviato alla tua e-mail.'],
+ '¡Sesión iniciada! Redirigiendo...':['Login realizado! Redirecionando...','Signed in! Redirecting...','Accesso effettuato! Reindirizzamento...'],
+ 'No se pudo entrar. Revisa tus datos.':['Não foi possível entrar. Confira seus dados.','Could not sign in. Check your details.','Accesso non riuscito. Controlla i dati.'],
+ 'Escribe tu correo arriba para recuperar la contraseña.':['Digite seu e-mail acima para recuperar a senha.','Enter your email above to recover your password.','Inserisci la tua e-mail sopra per recuperare la password.'],
+ 'Si el correo está registrado, recibirás las instrucciones.':['Se o e-mail estiver cadastrado, você receberá as instruções.','If the email is registered, you will receive instructions.','Se l’e-mail è registrata, riceverai le istruzioni.'],
+ 'Falta configurar Supabase.':['Falta configurar o Supabase.','Supabase is not configured.','Supabase non è configurato.'],
+ 'Mostrar contraseña':['Mostrar senha','Show password','Mostra password'],
+ 'Ocultar contraseña':['Ocultar senha','Hide password','Nascondi password']
+};
+let LANG = 'es';
+try { const v = localStorage.getItem('lang'); if (['es','pt','en','it'].includes(v)) LANG = v; } catch (e) {}
+const t = (es) => LANG === 'es' || !T[es] ? es : T[es][['pt','en','it'].indexOf(LANG)];
+
+// Guarda os textos originais para trocar de idioma
+const nodes = [];
+const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+while (walker.nextNode()) {
+  const n = walker.currentNode, es = n.textContent.trim();
+  if (T[es]) nodes.push([n, es, n.textContent]);
+}
+const inputs = [...document.querySelectorAll('input[placeholder]')].map(i => [i, i.placeholder]);
+function applyLang() {
+  nodes.forEach(([n, es, raw]) => n.textContent = raw.replace(es, t(es)));
+  inputs.forEach(([i, es]) => i.placeholder = t(es));
+  document.documentElement.lang = LANG;
+  document.getElementById('lang').value = LANG;
+  document.getElementById('langcode').textContent = LANG.toUpperCase();
+  updateReveal();
+}
+const reveal = document.getElementById('reveal');
+const passwordInput = document.getElementById('password');
+function updateReveal() {
+  const shown = passwordInput.type === 'text';
+  reveal.setAttribute('aria-pressed', String(shown));
+  reveal.setAttribute('aria-label', t(shown ? 'Ocultar contraseña' : 'Mostrar contraseña'));
+}
+reveal.addEventListener('click', () => {
+  passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+  updateReveal();
+});
+applyLang();
+
+const form = document.getElementById('loginForm');
+const button = document.getElementById('submitButton');
+const message = document.getElementById('message');
+
+function showMessage(text, type='error') {
+  message.textContent = t(text);
+  message.className = `message ${type}`;
+}
+
+let signup = false;
+const label = () => t(signup ? 'Crear cuenta' : 'Iniciar sesión');
+const toggleLabel = () => t(signup ? 'Ya tengo cuenta (entrar)' : 'Crear cuenta');
+document.getElementById('lang').addEventListener('change', (e) => {
+  LANG = e.target.value;
+  try { localStorage.setItem('lang', LANG); } catch (x) {}
+  applyLang();
+  button.textContent = label();
+  document.getElementById('toggle').textContent = toggleLabel();
+  message.className = 'message';
+});
+document.getElementById('toggle').addEventListener('click', (e) => {
+  e.preventDefault();
+  signup = !signup;
+  document.getElementById('nameField').hidden = !signup;
+  button.textContent = label();
+  e.target.textContent = toggleLabel();
+  message.className = 'message';
+});
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  if (SUPABASE_URL.startsWith('COLE_') || SUPABASE_ANON_KEY.startsWith('COLE_')) {
+    showMessage('Falta configurar Supabase.');
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = t('Espera...');
+  message.className = 'message';
+
+  try {
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const { data, error } = signup
+      ? await supabase.auth.signUp({ email, password, options: {
+          data: { username: document.getElementById('username').value.trim() },
+          emailRedirectTo: `${window.location.origin}/login.html` } })
+      : await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    if (!data.session) {
+      showMessage('¡Cuenta creada! Confírmala con el enlace enviado a tu correo.', 'success');
+      return;
+    }
+    showMessage('¡Sesión iniciada! Redirigiendo...', 'success');
+    window.location.href = 'index.html';
+  } catch (error) {
+    showMessage(error.message || 'No se pudo entrar. Revisa tus datos.');
+  } finally {
+    button.disabled = false;
+    button.textContent = label();
+  }
+});
+
+document.getElementById('forgot').addEventListener('click', async (event) => {
+  event.preventDefault();
+  const email = document.getElementById('email').value.trim();
+  if (!email) {
+    showMessage('Escribe tu correo arriba para recuperar la contraseña.');
+    return;
+  }
+  if (SUPABASE_URL.startsWith('COLE_') || SUPABASE_ANON_KEY.startsWith('COLE_')) {
+    showMessage('Falta configurar Supabase.');
+    return;
+  }
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/redefinir-senha.html`
+  });
+  if (error) showMessage(error.message);
+  else showMessage('Si el correo está registrado, recibirás las instrucciones.', 'success');
+});
+</script>
+</body>
+</html>

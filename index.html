@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Galeria William Levy</title>
+<meta name="claude:search" content="Galeria de fotos de fãs sobre o ator William Levy, com categorias, busca, favoritos e visualizador em tela cheia. Parecida com galerias de fãs feitas em Coppermine, porém mais simples e moderna.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#162231;--fg:#E6EFF1;--muted:#B9C1C8;--card:#1F3145;--line:#6581A4;--acc:#1FA2BF;--onacc:#162231;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#162231;--fg:#E6EFF1;--muted:#B9C1C8;--card:#1F3145;--line:#6581A4;--acc:#1FA2BF;--onacc:#162231;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#162231;--fg:#E6EFF1;--muted:#B9C1C8;--card:#1F3145;--line:#6581A4;--acc:#1FA2BF;--onacc:#162231;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Georgia,'Times New Roman',serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);z-index:5;padding:8px 14px;display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center}
+.logo{font-size:1.05rem;font-weight:bold;color:var(--acc);order:1}
+nav{display:flex;gap:16px;font-family:system-ui,sans-serif;font-size:.85rem;order:3;width:100%}
+.langbtn{order:2;margin-left:auto;position:relative;display:flex;align-items:center;gap:4px;color:var(--fg);cursor:pointer;font:600 .75rem system-ui,sans-serif;padding:4px 8px;border-radius:8px;border:1px solid var(--line)}
+.langbtn svg{width:18px;height:18px}
+.langbtn select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+@media(min-width:640px){nav{order:2;width:auto}.langbtn{order:3}}
+.loginbtn{order:2;margin-left:auto;display:flex;align-items:center;gap:5px;color:var(--onacc);background:var(--acc);border:1px solid var(--acc);font:600 .75rem system-ui,sans-serif;padding:4px 10px;border-radius:8px;text-decoration:none}
+.loginbtn svg{width:16px;height:16px}
+.loginbtn:hover{filter:brightness(1.1)}
+.loginbtn:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+header .langbtn{margin-left:0}
+@media(min-width:640px){.loginbtn{order:3}header .langbtn{order:4}}
+.userchip{order:2;margin-left:auto;position:relative;display:flex}
+.userchip[hidden],.loginbtn[hidden],.umenu[hidden]{display:none}
+.userbtn{display:flex;align-items:center;gap:6px;max-width:50vw;color:var(--fg);background:none;font:600 .75rem system-ui,sans-serif;padding:4px 6px 4px 10px;border:1px solid var(--acc);border-radius:8px;cursor:pointer}
+.userbtn:hover,.userbtn[aria-expanded="true"]{background:var(--card)}
+.userbtn:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.userbtn>svg{width:16px;height:16px;flex:none;color:var(--acc)}
+.userbtn>svg.chev{width:14px;height:14px;color:var(--muted);transition:transform .15s}
+.userbtn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.uname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.umenu{position:absolute;right:0;top:calc(100% + 8px);z-index:20;min-width:220px;max-width:80vw;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0006;animation:umIn .14s ease-out}
+@keyframes umIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.umeta{display:flex;flex-direction:column;gap:2px;padding:8px 10px 10px;margin-bottom:4px;border-bottom:1px solid #6581A466;font-family:system-ui,sans-serif;min-width:0}
+.umeta strong{font-size:.875rem;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.umeta span{font-size:.75rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.umenu a,.umenu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:8px;background:none;color:var(--fg);font:500 .875rem system-ui,sans-serif;text-align:left;text-decoration:none;cursor:pointer}
+.umenu a svg,.umenu button svg{width:16px;height:16px;flex:none;color:var(--muted)}
+.umenu a:hover,.umenu button:hover,.umenu a:focus-visible,.umenu button:focus-visible{background:#6581A440;outline:none}
+.umenu a:hover svg,.umenu a:focus-visible svg{color:var(--acc)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:639px){.userbtn{max-width:34vw;padding-left:8px}.userbtn>svg:first-child{display:none}}
+@media(min-width:640px){.userchip{order:3}}
+nav a{color:var(--fg);text-decoration:none}
+nav a:hover{color:var(--acc)}
+main{max-width:1100px;margin:0 auto;padding:0 16px 40px}
+.hero{text-align:center;padding:36px 8px 24px}
+.hero h1{margin:0 0 10px;font-size:2rem}
+.hero p{margin:0 auto;max-width:560px;color:var(--muted);line-height:1.5}
+h2{font-size:1.2rem;margin:32px 0 12px;border-bottom:2px solid var(--acc);padding-bottom:6px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0;cursor:pointer;text-align:left;overflow:hidden;font:inherit;color:inherit}
+.cat img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.cat div{padding:8px 10px;font-family:system-ui,sans-serif;font-size:.85rem}
+.cat b{display:block;font-size:.95rem}
+.cat span{color:var(--muted)}
+.cat.on{outline:2px solid var(--acc)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;font-family:system-ui,sans-serif}
+input[type=search]{flex:1;min-width:180px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:1rem}
+.btn{padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;font-size:.9rem}
+.btn.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.grid{columns:2 150px;column-gap:10px}
+@media(min-width:700px){.grid{columns:4}}
+.ph{break-inside:avoid;margin-bottom:10px;position:relative;border-radius:8px;overflow:hidden;background:var(--card);cursor:pointer}
+.ph img{width:100%;display:block}
+.ph .cap{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font:.75rem system-ui,sans-serif}
+.heart{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.45);color:#fff;border:0;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:1rem}
+.heart.on{color:#1FA2BF}
+.empty{color:var(--muted);font-family:system-ui,sans-serif;padding:20px 0}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;z-index:20;flex-direction:column;align-items:center;justify-content:center;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#lb.open{display:flex}
+#lb img{max-width:100%;max-height:55vh;border-radius:6px}
+#lb{overflow-y:auto}
+#lb p{color:#fff;font-family:system-ui,sans-serif;margin:12px 0 0;text-align:center}
+#lb small{color:#bbb}
+.nb{position:absolute;top:50%;background:rgba(255,255,255,.15);color:#fff;border:0;width:44px;height:44px;border-radius:50%;font-size:1.4rem;cursor:pointer}
+#prev{left:8px}#next{right:8px}
+#close{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;background:none;border:0;color:#fff;font-size:2rem;cursor:pointer}
+footer{text-align:center;color:var(--muted);font:.8rem system-ui,sans-serif;padding:24px 16px}
+.crumb{font:.9rem system-ui,sans-serif;color:var(--muted);margin:22px 0 6px}.crumb a{color:var(--acc);text-decoration:none}
+.ftitle{margin:0 0 6px;font-size:1.8rem}
+.cat em{display:block;font-style:normal;font-size:.78rem;color:var(--muted);margin:3px 0 6px;line-height:1.35}
+.bio{max-width:680px;line-height:1.65;margin:8px 0 18px;font-family:system-ui,sans-serif;font-size:.95rem}
+.socrow{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;margin:16px 0}
+.sochead{font:600 .85rem system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:0;min-width:190px;color:var(--muted)}
+.soc{display:flex;flex-wrap:wrap;gap:12px}
+.soc a{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--acc);text-decoration:none}
+.soc a:hover{opacity:.85}
+.soc svg{width:24px;height:24px;fill:var(--onacc);flex:none}
+.soc small{display:block;color:var(--muted);font-size:.75rem}
+#redes .socrow{justify-content:center;gap:8px 12px;margin:14px 0 4px}
+#redes .sochead{min-width:0;font-size:.7rem}
+#redes .soc{gap:8px}
+#redes .soc a{width:36px;height:36px}
+#redes .soc svg{width:18px;height:18px}
+body.lock img{pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none}
+#lbbox{position:relative;display:inline-block;line-height:0;max-width:100%}
+.wm{position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='150'%3E%3Ctext x='115' y='80' text-anchor='middle' transform='rotate(-25 115 75)' font-family='sans-serif' font-size='16' font-weight='700' fill='white' fill-opacity='.38' stroke='black' stroke-opacity='.2' stroke-width='.6'%3EGaleria William Levy%3C/text%3E%3C/svg%3E")}
+body.nowm .wm{display:none}
+.fc{text-align:center;font:.8rem system-ui,sans-serif;color:var(--muted);padding:0 16px;margin:20px 0 0}
+.fc a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">Galeria William Levy</span>
+  <nav><a href="#" data-i="inicio">Início</a><a href="#william-levy">William Levy</a></nav>
+  <a class="loginbtn" href="login.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-i="entrar">Entrar</span></a>
+  <div class="userchip" id="userchip" hidden>
+    <button type="button" class="userbtn" id="userbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="umenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="uname" id="uname"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="umenu" id="umenu" role="menu" aria-labelledby="userbtn" hidden>
+      <div class="umeta" role="presentation"><strong id="umname"></strong><span id="umemail"></span></div>
+      <a role="menuitem" href="conta.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-i="minhaConta">Minha conta</span></a>
+      <button role="menuitem" type="button" id="logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="sair">Sair</span></button>
+    </div>
+  </div>
+  <label class="langbtn" title="Idioma"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="langcode">ES</span><select id="lang" aria-label="Idioma"><option value="es">Español</option><option value="pt">Português</option><option value="en">English</option><option value="it">Italiano</option></select></label>
+</header>
+<main>
+  <section class="hero" id="inicio">
+    <h1>Galeria William Levy</h1>
+    <p data-i="boasvindas">Bem-vindo à galeria de fotos dedicada ao ator William Levy: eventos, bastidores, photoshoots, projetos e muito mais. Use a busca, marque suas favoritas e toque em qualquer imagem para ampliar.</p>
+  
+    <div id="redes"></div>
+    <input type="search" id="hq" placeholder="Buscar fotos e pastas…" style="display:block;width:min(420px,100%);margin:18px auto 0">
+  </section>
+  <div id="head" hidden><div class="crumb" id="crumb"></div><h1 class="ftitle" id="ftitle"></h1>
+    <p id="fdesc" style="margin:0 0 4px;color:var(--muted);font-family:system-ui,sans-serif;font-size:.95rem"></p>
+    <p id="fcred" style="margin:0 0 4px;color:var(--muted);font-family:system-ui,sans-serif;font-size:.85rem"></p>
+    <div id="fcedit" hidden style="margin:6px 0;font-family:system-ui,sans-serif"><input id="fcin" maxlength="120" style="width:min(360px,100%);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit"> <button class="btn" id="fcsave" data-i="salvar">Salvar</button></div>
+    <div id="upwrap" hidden style="margin:10px 0 4px;font-family:system-ui,sans-serif"><input id="upsrc" maxlength="120" style="display:block;margin-bottom:8px;width:min(360px,100%);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit"><label class="btn" style="cursor:pointer;display:inline-block">＋ <span data-i="enviar">Enviar fotos para esta pasta</span><input type="file" id="upfile" accept="image/*" multiple hidden></label> <span id="upmsg" style="color:var(--muted);font-size:.85rem;margin-left:8px"></span></div>
+  </div>
+  <div id="cardswrap">
+    <h2 id="cardsh">Categorias</h2>
+    <div class="cats" id="cards"></div>
+  </div>
+  <section id="wlpage" hidden></section>
+  <div id="phwrap">
+    <h2 id="photoshead">Fotos recentes</h2>
+    <div class="tools" id="tools">
+      <input type="search" id="q" placeholder="Buscar por título…">
+      <button class="btn" id="favBtn" data-i="fav">♥ Favoritas</button>
+      <button class="btn" id="allBtn" data-i="limpar">Limpar</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" data-i="vazio" hidden>Nenhuma foto encontrada.</div>
+  </div>
+  <div class="empty" id="none" data-i="semfotos" hidden>Esta pasta ainda não tem fotos.</div>
+</main>
+<p id="fcontato" class="fc"></p>
+<footer data-i="rodape">Galeria de fãs, sem fins lucrativos. Não somos donos das imagens publicadas, a não ser que seja declarado o contrário; caso queira alguma removida, entre em contato para que seja retirada prontamente.</footer>
+
+<div id="lb" role="dialog" aria-label="Visualizador">
+  <button id="close" aria-label="Fechar">×</button>
+  <button class="nb" id="prev" aria-label="Anterior">‹</button>
+  <div id="lbbox"><img id="lbimg" alt=""><span class="wm"></span></div>
+  <button class="nb" id="next" aria-label="Próxima">›</button>
+  <p id="lbcap"></p><p id="lbdesc" hidden style="max-width:520px;font-size:.9rem"></p><p id="lbcred" hidden style="font-size:.8rem;opacity:.85"></p>
+  <button class="btn" id="lbedit" data-i="editar" hidden style="margin-top:10px">Editar descrição e crédito</button>
+  <div id="edform" hidden style="width:min(520px,100%);margin-top:8px;font-family:system-ui,sans-serif">
+    <textarea id="eddesc" maxlength="300" rows="3" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit"></textarea>
+    <input id="edcred" maxlength="120" style="width:100%;margin:6px 0;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit">
+    <button class="btn" id="edsave" data-i="salvar">Salvar</button> <button class="btn" id="edcancel" data-i="cancelar">Cancelar</button> <span id="edmsg" style="font-size:.8rem;color:#fff"></span>
+  </div>
+  <button class="btn" id="lbdel" hidden style="margin-top:10px">Excluir foto</button>
+</div>
+
+<script src="fotos.js"></script>
+<script>
+// ===== SUAS FOTOS =====
+// Troque "src" pelo caminho real de cada imagem (ex.: "fotos/praia1.jpg").
+// Sem "src", a página mostra uma imagem colorida de exemplo.
+const CATEGORIAS = ["Aparições e Eventos","Bastidores","Photoshoots","Projetos","Candids","Promocionais"];
+// Descrição curta de cada categoria (aparece na página inicial)
+const DESC = {
+  "Aparições e Eventos":"Festas, eventos sociais e confererências em que ele esteve presente.",
+  "Bastidores":"Nos bastidores de eventos, gravações, programas de TV e ensaios.",
+  "Photoshoots":"Sessões de fotos para revistas, catálogos e campanhas.",
+  "Projetos":"Novelas, séries e filmes de que ele participou.",
+  "Candids":"Momentos do dia a dia, fora dos holofotes.",
+  "Promocionais":"Pôsteres e materiais de divulgação de eventos e campanhas publicitárias.",
+  "Promocionais/El Corte Inglés/Soy Emidio Tucci":"Primavera/verano de Emidio Tucci - 2022",
+  "Promocionais/El Corte Inglés/Levy es Tucci":"Otoño/Invierno de Emídio Tucci - 2022",
+  "Photoshoots/España":"Ensaios fotográficos para revistas e veículos da Espanha.",
+  "Projetos/Filmes/España":"Filmes e produções feitas na Espanha."
+};
+// Descrição das demais subpastas, pelo nome da pasta
+const DESC2 = {
+  "Série":"Séries de TV de que ele participou.",
+  "Filmes":"Filmes de que ele participou.",
+  "Montecristo":"Fotos e materiais da série Montecristo.",
+  "Camino a Arcadia":"Fotos e materiais da série Camino a Arcadia.",
+  "Itália":"Produções feitas na Itália.",
+  "Tradita":"Fotos e materiais do filme Tradita.",
+  "Bajo un fuego":"Fotos e materiais de Bajo un fuego.",
+  "Bajo un Volcán":"Fotos e materiais de Bajo un Volcán.",
+  "Poster":"Pôsteres e imagens de divulgação.",
+  "Stills":"Cenas e imagens oficiais das gravações.",
+  "Bastidores":"Momentos nos bastidores das gravações.",
+  "Hola":"Ensaios para a revista Hola.",
+  "Esquire":"Ensaios para a revista Esquire.",
+  "GQ":"Ensaios para a revista GQ.",
+  "El Español":"Ensaios para o El Español.",
+  "El Mundo Espanhol":"Ensaios para o El Mundo Espanhol.",
+  "Magas":"Ensaios para a Magas.",
+  "2025":"Ensaios de 2025.",
+  "2026":"Ensaios de 2026.",
+  "El Corte Inglés":"Campanhas publicitárias da El Corte Inglés.",
+  "William Levy":"Fotos dele em momentos espontâneos.",
+  "Dia a dia":"Registros do cotidiano.",
+  "Família":"Momentos em família."
+};
+// ===== IDIOMAS: [português, inglês, espanhol, italiano] =====
+const LI={pt:0,en:1,es:2,it:3};
+let LANG="es";
+const D={
+ inicio:["Início","Home","Inicio","Home"],
+ entrar:["Entrar","Sign in","Entrar","Accedi"],
+ sair:["Sair","Sign out","Cerrar sesión","Esci"],
+ minhaConta:["Minha conta","My account","Mi cuenta","Il mio account"],
+ boasvindas:["Bem-vindo à galeria de fotos dedicada ao ator William Levy: eventos, bastidores, photoshoots, projetos e muito mais. Use a busca, marque suas favoritas e toque em qualquer imagem para ampliar.","Welcome to the photo gallery dedicated to actor William Levy: events, behind the scenes, photoshoots, projects and more. Use the search, mark your favorites and tap any image to enlarge it.","Bienvenido a la galería de fotos dedicada al actor William Levy: eventos, entre bastidores, sesiones de fotos, proyectos y mucho más. Usa el buscador, marca tus favoritas y toca cualquier imagen para ampliarla.","Benvenuto nella galleria fotografica dedicata all'attore William Levy: eventi, dietro le quinte, servizi fotografici, progetti e molto altro. Usa la ricerca, segna i tuoi preferiti e tocca un'immagine per ingrandirla."],
+ ph_hq:["Buscar fotos e pastas…","Search photos and folders…","Buscar fotos y carpetas…","Cerca foto e cartelle…"],
+ ph_q:["Buscar por título…","Search by title…","Buscar por título…","Cerca per titolo…"],
+ fav:["♥ Favoritas","♥ Favorites","♥ Favoritas","♥ Preferite"],
+ limpar:["Limpar","Clear","Limpiar","Cancella"],
+ enviar:["Enviar fotos para esta pasta","Upload photos to this folder","Subir fotos a esta carpeta","Carica foto in questa cartella"],
+ categorias:["Categorias","Categories","Categorías","Categorie"],
+ pastas:["Pastas","Folders","Carpetas","Cartelle"],
+ fotos_h:["Fotos","Photos","Fotos","Foto"],
+ resultados:["Resultados","Results","Resultados","Risultati"],
+ encontradas:["Pastas encontradas","Folders found","Carpetas encontradas","Cartelle trovate"],
+ vazio:["Nenhuma foto encontrada.","No photos found.","No se encontraron fotos.","Nessuna foto trovata."],
+ semfotos:["Esta pasta ainda não tem fotos.","This folder has no photos yet.","Esta carpeta aún no tiene fotos.","Questa cartella non ha ancora foto."],
+ foto:["foto","photo","foto","foto"],
+ fotos:["fotos","photos","fotos","foto"],
+ excluir:["Excluir foto","Delete photo","Eliminar foto","Elimina foto"],
+ confirma:["Toque de novo para excluir","Tap again to delete","Toca de nuevo para eliminar","Tocca di nuovo per eliminare"],
+ rodape:["Galeria de fãs, sem fins lucrativos. Não somos donos das imagens publicadas, a não ser que seja declarado o contrário; caso queira alguma removida, entre em contato para que seja retirada prontamente.","Fan gallery, non-profit. We do not own the published images unless stated otherwise; if you would like any image removed, please get in touch and it will be taken down promptly.","Galería de fans, sin fines de lucro. No somos dueños de las imágenes publicadas, salvo que se indique lo contrario; si deseas que se retire alguna, ponte en contacto y se eliminará de inmediato.","Galleria di fan, senza scopo di lucro. Non siamo proprietari delle immagini pubblicate, salvo diversa indicazione; se desideri la rimozione di un'immagine, contattaci e verrà rimossa subito."],
+ enviando:["Enviando {x} de {y}…","Uploading {x} of {y}…","Subiendo {x} de {y}…","Caricamento {x} di {y}…"],
+ enviadas:["{x} de {y} foto(s) enviada(s).","{x} of {y} photo(s) uploaded.","{x} de {y} foto(s) subida(s).","{x} di {y} foto caricate."],
+ falha:[" Falha: "," Error: "," Error: "," Errore: "],
+ cat_eventos:["Festas, eventos sociais e conferências em que ele esteve presente.","Parties, social events and conferences he attended.","Fiestas, eventos sociales y conferencias a los que asistió.","Feste, eventi sociali e conferenze a cui ha partecipato."],
+ cat_bastidores:["Nos bastidores de eventos, gravações, programas de TV e ensaios.","Behind the scenes at events, shoots, TV shows and photo sessions.","Entre bastidores de eventos, grabaciones, programas de TV y sesiones.","Dietro le quinte di eventi, riprese, programmi TV e servizi."],
+ cat_photoshoots:["Sessões de fotos para revistas, catálogos e campanhas.","Photo sessions for magazines, catalogs and campaigns.","Sesiones de fotos para revistas, catálogos y campañas.","Servizi fotografici per riviste, cataloghi e campagne."],
+ cat_projetos:["Novelas, séries e filmes de que ele participou.","Soap operas, series and films he took part in.","Telenovelas, series y películas en las que participó.","Telenovelas, serie e film a cui ha partecipato."],
+ cat_candids:["Momentos do dia a dia, fora dos holofotes.","Everyday moments, away from the spotlight.","Momentos del día a día, lejos de los focos.","Momenti di ogni giorno, lontano dai riflettori."],
+ cat_promo:["Pôsteres e materiais de divulgação de eventos e campanhas publicitárias.","Posters and promotional material for events and advertising campaigns.","Pósteres y material de promoción de eventos y campañas publicitarias.","Poster e materiali promozionali di eventi e campagne pubblicitarie."],
+ serie:["Séries de TV de que ele participou.","TV series he took part in.","Series de TV en las que participó.","Serie TV a cui ha partecipato."],
+ filmes:["Filmes de que ele participou.","Films he took part in.","Películas en las que participó.","Film a cui ha partecipato."],
+ italia:["Produções feitas na Itália.","Productions made in Italy.","Producciones realizadas en Italia.","Produzioni realizzate in Italia."],
+ poster:["Pôsteres e imagens de divulgação.","Posters and promotional images.","Pósteres e imágenes de promoción.","Poster e immagini promozionali."],
+ stills:["Cenas e imagens oficiais das gravações.","Scenes and official images from the shoot.","Escenas e imágenes oficiales del rodaje.","Scene e immagini ufficiali delle riprese."],
+ bast_sub:["Momentos nos bastidores das gravações.","Behind-the-scenes moments from filming.","Momentos entre bastidores del rodaje.","Momenti dietro le quinte delle riprese."],
+ material:["Fotos e materiais de {x}.","Photos and materials from {x}.","Fotos y materiales de {x}.","Foto e materiali di {x}."],
+ revista:["Ensaios para a revista {x}.","Photoshoots for {x}.","Sesiones de fotos para {x}.","Servizi fotografici per {x}."],
+ ano:["Ensaios de {x}.","Photoshoots from {x}.","Sesiones de {x}.","Servizi del {x}."],
+ campanhas:["Campanhas publicitárias da {x}.","{x} advertising campaigns.","Campañas publicitarias de {x}.","Campagne pubblicitarie di {x}."],
+ wl:["Fotos dele em momentos espontâneos.","Photos of him in candid moments.","Fotos suyas en momentos espontáneos.","Foto di lui in momenti spontanei."],
+ cot:["Registros do cotidiano.","Everyday snapshots.","Registros del día a día.","Scatti di vita quotidiana."],
+ fam:["Momentos em família.","Family moments.","Momentos en familia.","Momenti in famiglia."],
+ es_photo:["Ensaios fotográficos para revistas e veículos da Espanha.","Photoshoots for magazines and media in Spain.","Sesiones de fotos para revistas y medios de España.","Servizi fotografici per riviste e media spagnoli."],
+ es_filmes:["Filmes e produções feitas na Espanha.","Films and productions made in Spain.","Películas y producciones realizadas en España.","Film e produzioni realizzati in Spagna."],
+ redes:["Redes sociais","Social media","Redes sociales","Social media"],
+ fan:["Siga o fã-clube","Follow the fan club","Sigue al club de fans","Segui il fan club"],
+ ator:["Siga William Levy","Follow William Levy","Sigue a William Levy","Segui William Levy"],
+ contato:["Pedidos de remoção de imagens: fale com o fã-clube por e-mail","Image removal requests: contact the fan club by e-mail","Solicitudes de retirada de imágenes: contacta al club de fans por e-mail","Richieste di rimozione delle immagini: contatta il fan club via e-mail"],
+ editar:["Editar descrição e crédito","Edit description and credit","Editar descripción y crédito","Modifica descrizione e credito"],
+ salvar:["Salvar","Save","Guardar","Salva"],
+ cancelar:["Cancelar","Cancel","Cancelar","Annulla"],
+ ph_desc:["Descrição da foto","Photo description","Descripción de la foto","Descrizione della foto"],
+ ph_cred:["Crédito / direitos autorais (ex.: Foto: nome do fotógrafo)","Credit / copyright (e.g. Photo: photographer's name)","Crédito / derechos de autor (p. ej. Foto: nombre del fotógrafo)","Credito / diritti d'autore (es. Foto: nome del fotografo)"],
+ ph_src:["Fonte ou crédito das fotos (opcional)","Photo source or credit (optional)","Fuente o crédito de las fotos (opcional)","Fonte o credito delle foto (opzionale)"],
+ ph_fc:["Crédito padrão desta pasta (opcional)","Default credit for this folder (optional)","Crédito predeterminado de esta carpeta (opcional)","Credito predefinito di questa cartella (opzionale)"],
+ erro:["Não foi possível salvar.","Could not save.","No se pudo guardar.","Impossibile salvare."],
+ bio_h:["Biografia","Biography","Biografía","Biografia"],
+ wl_bio:["William Levy (William Gutiérrez Levy) nasceu em 29 de agosto de 1980, em Cojímar, Havana, Cuba, e foi para Miami ainda adolescente. Estudou atuação em Miami, Los Angeles e na Cidade do México. Ficou conhecido nas telenovelas, como Pasión, Sortilegio, Triunfo del amor e La Tempestad, e passou a atuar em filmes de Hollywood, como The Single Moms Club e Resident Evil: The Final Chapter. Nos últimos anos, também atua como produtor executivo de projetos como Montecristo, Camino a Arcadia, Bajo un volcán e Bajo un fuego, em parceria com a Secuoya Studios.","William Levy (William Gutiérrez Levy) was born on August 29, 1980, in Cojímar, Havana, Cuba, and moved to Miami as a teenager. He studied acting in Miami, Los Angeles and Mexico City. He became known through telenovelas such as Pasión, Sortilegio, Triunfo del amor and La Tempestad, and went on to Hollywood films such as The Single Moms Club and Resident Evil: The Final Chapter. In recent years he has also worked as an executive producer on projects such as Montecristo, Camino a Arcadia, Bajo un volcán and Bajo un fuego, in partnership with Secuoya Studios.","William Levy (William Gutiérrez Levy) nació el 29 de agosto de 1980 en Cojímar, La Habana, Cuba, y se mudó a Miami siendo adolescente. Estudió actuación en Miami, Los Ángeles y Ciudad de México. Se hizo conocido en telenovelas como Pasión, Sortilegio, Triunfo del amor y La Tempestad, y dio el salto a películas de Hollywood como The Single Moms Club y Resident Evil: The Final Chapter. En los últimos años también trabaja como productor ejecutivo en proyectos como Montecristo, Camino a Arcadia, Bajo un volcán y Bajo un fuego, junto a Secuoya Studios.","William Levy (William Gutiérrez Levy) è nato il 29 agosto 1980 a Cojímar, L'Avana, Cuba, e si è trasferito a Miami da adolescente. Ha studiato recitazione a Miami, Los Angeles e Città del Messico. È diventato noto con telenovelas come Pasión, Sortilegio, Triunfo del amor e La Tempestad, per poi approdare a film hollywoodiani come The Single Moms Club e Resident Evil: The Final Chapter. Negli ultimi anni lavora anche come produttore esecutivo in progetti come Montecristo, Camino a Arcadia, Bajo un volcán e Bajo un fuego, in collaborazione con Secuoya Studios."],
+ wl_desc:["Perfis do ator nas redes sociais.","The actor's social media profiles.","Perfiles del actor en redes sociales.","Profili social dell'attore."]
+};
+const N={
+ "Aparições e Eventos":["Aparições e Eventos","Appearances & Events","Apariciones y Eventos","Apparizioni ed Eventi"],
+ "Bastidores":["Bastidores","Behind the scenes","Entre bastidores","Dietro le quinte"],
+ "Photoshoots":["Photoshoots","Photoshoots","Sesiones de fotos","Servizi fotografici"],
+ "Projetos":["Projetos","Projects","Proyectos","Progetti"],
+ "Candids":["Candids","Candids","Espontáneas","Candid"],
+ "Promocionais":["Promocionais","Promotional","Promocionales","Promozionali"],
+ "Série":["Série","TV Series","Serie","Serie TV"],
+ "Filmes":["Filmes","Films","Películas","Film"],
+ "Itália":["Itália","Italy","Italia","Italia"],
+ "España":["España","Spain","España","Spagna"],
+ "Poster":["Poster","Poster","Póster","Poster"],
+ "Dia a dia":["Dia a dia","Everyday","Día a día","Quotidiano"],
+ "Família":["Família","Family","Familia","Famiglia"]
+};
+try{ const sv=localStorage.getItem("lang"); if(sv&&LI[sv]!==undefined) LANG=sv; }catch(e){}
+const t=(k,x,y)=>{ const a=D[k]||[k]; return (a[LI[LANG]]||a[0]).replace("{x}",x==null?"":x).replace("{y}",y==null?"":y); };
+const dn=n=>{ const a=N[n]; return a?(a[LI[LANG]]||n):n; };
+function applyLang(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll("[data-i]").forEach(e=>{ e.textContent=t(e.dataset.i); });
+  $("hq").placeholder=t("ph_hq"); $("q").placeholder=t("ph_q");
+  $("lang").value=LANG; $("langcode").textContent=LANG.toUpperCase();
+  $("fcin").placeholder=t("ph_fc"); $("eddesc").placeholder=t("ph_desc"); $("edcred").placeholder=t("ph_cred"); $("upsrc").placeholder=t("ph_src");
+  $("fcontato").innerHTML=t("contato")+' <a href="mailto:willevyacces@gmail.com">willevyacces@gmail.com</a>';
+}
+const CK={"Aparições e Eventos":"cat_eventos","Bastidores":"cat_bastidores","Photoshoots":"cat_photoshoots","Projetos":"cat_projetos","Candids":"cat_candids","Promocionais":"cat_promo"};
+const DK={"Série":"serie","Filmes":"filmes","Itália":"italia","Montecristo":"material","Camino a Arcadia":"material","Tradita":"material","Bajo un fuego":"material","Bajo un Volcán":"material","Poster":"poster","Stills":"stills","Bastidores":"bast_sub","Hola":"revista","Esquire":"revista","GQ":"revista","El Español":"revista","El Mundo Espanhol":"revista","Magas":"revista","2025":"ano","2026":"ano","El Corte Inglés":"campanhas","William Levy":"wl","Dia a dia":"cot","Família":"fam"};
+function descOf(p){
+  if(p.k!=="c") return "";
+  const last=p.n[p.n.length-1], path=p.n.join("/");
+  if(p.n.length===1) return CK[last]?t(CK[last]):"";
+  if(path==="Photoshoots/España") return t("es_photo");
+  if(path==="Projetos/Filmes/España") return t("es_filmes");
+  if(path.indexOf("Promocionais/El Corte Inglés/")===0) return DESC[path]||"";
+  return DK[last]?t(DK[last],last):"";
+}
+// Subálbuns de cada álbum (aparecem mesmo sem fotos)
+const SUBALBUNS = {};
+// Pastas dentro das subpastas (categoria/subpasta)
+// Subpastas de cada categoria (aparecem mesmo sem fotos)
+const PASTAS = {
+  "Projetos":["Série","Filmes"],
+  "Projetos/Série":["Montecristo","Camino a Arcadia"],
+  "Projetos/Série/Montecristo":["Poster","Stills","Bastidores"],
+  "Projetos/Série/Camino a Arcadia":["Poster","Stills","Bastidores"],
+  "Projetos/Filmes":["España","Itália"],
+  "Projetos/Filmes/España":["Bajo un fuego","Bajo un Volcán"],
+  "Projetos/Filmes/España/Bajo un fuego":["Poster","Stills","Bastidores"],
+  "Projetos/Filmes/España/Bajo un Volcán":["Poster","Stills","Bastidores"],
+  "Projetos/Filmes/Itália":["Tradita"],
+  "Projetos/Filmes/Itália/Tradita":["Poster","Stills","Bastidores"],
+  "Photoshoots":["España"],
+  "Photoshoots/España":["Hola","Esquire","GQ","El Español","El Mundo Espanhol","Magas"],
+  "Photoshoots/España/Hola":["2025","2026"],
+  "Photoshoots/España/Hola/2026":["1","2"],
+  "Photoshoots/España/Esquire":["1"],
+  "Photoshoots/España/GQ":["1"],
+  "Photoshoots/España/El Español":["1"],
+  "Photoshoots/España/El Mundo Espanhol":["1"],
+  "Photoshoots/España/Magas":["1"],
+  "Promocionais":["El Corte Inglés"],
+  "Promocionais/El Corte Inglés":["Soy Emidio Tucci","Levy es Tucci"],
+  "Candids":["William Levy","Dia a dia","Família"]
+};
+// ======================
+
+const $ = id => document.getElementById(id);
+let favs = new Set();
+try{ favs = new Set(JSON.parse(localStorage.getItem("favs")||"[]").map(String)); }catch(e){}
+function saveFavs(){ try{ localStorage.setItem("favs", JSON.stringify([...favs])); }catch(e){} }
+
+function imgSrc(f){
+  if(f.src) return f.src;
+  const hue = (f.id*47)%360;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${f.w}" height="${f.h}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue},60%,62%)"/><stop offset="1" stop-color="hsl(${(hue+50)%360},65%,38%)"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`;
+  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+
+const BASE_ALL = FOTOS.slice();
+let UPS=[], OCULT=new Set(["18"]), META={}, PMETA={};
+let UPA=null, DB=null;
+// (redes sociais abaixo)
+let state = {path:null, q:"", onlyFav:false, list:[]};
+const slug = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const norm = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const lv = (f,k) => (k==="c"?[f.cat,f.subcat,f.subsub,f.sub4,f.sub5]:[f.album,f.sub]).filter(Boolean);
+const inside = p => FOTOS.filter(f=>{const L=lv(f,p.k);return p.n.every((x,i)=>L[i]===x);});
+function kids(p){
+  if(!p){
+    const albs=[...new Set(FOTOS.filter(f=>f.album).map(f=>f.album))];
+    return [...CATEGORIAS.map(c=>({k:"c",n:[c]})), ...albs.map(a=>({k:"a",n:[a]}))];
+  }
+  const d=p.n.length, names=new Set();
+  let cfg=[];
+  if(p.k==="c") cfg=PASTAS[p.n.join("/")]||[];
+  else if(d===1) cfg=SUBALBUNS[p.n[0]]||[];
+  cfg.forEach(x=>names.add(x));
+  FOTOS.forEach(f=>{const L=lv(f,p.k); if(L.length>d && p.n.every((x,i)=>L[i]===x)) names.add(L[d]);});
+  return [...names].map(x=>({k:p.k,n:[...p.n,x]}));
+}
+const route = p => (p.k==="a"?"album-":"")+p.n.map(slug).join("-");
+const allPaths = p => kids(p).flatMap(c=>[c,...allPaths(c)]);
+function card(p,sp){
+  const fs=inside(p), last=p.n[p.n.length-1];
+  const cover=fs[0]||{id:last.length+3,w:400,h:300};
+  const desc=(sp&&p.n.length>1)?p.n.slice(0,-1).map(dn).join(" › "):descOf(p);
+  return `<button class="cat" data-r="${route(p)}"><img src="${imgSrc(cover)}" alt=""><div><b>${dn(last)}</b>${desc?`<em>${desc}</em>`:""}<span>${fs.length} ${t(fs.length===1?"foto":"fotos")}</span></div></button>`;
+}
+// ===== REDES SOCIAIS =====
+const ICON={
+ instagram:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.25-3.25a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5z"/></svg>',
+ x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 2.5h3.1l-6.8 7.8 8 11.2h-6.3l-4.9-6.8-5.8 6.8H2.4l7.3-8.4L2 2.5h6.4l4.4 6.2 5.4-6.2zm-1.1 17.2h1.7L7.2 4.2H5.4l11.7 15.5z"/></svg>',
+ facebook:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg>',
+ tiktok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.2v13.4a2.8 2.8 0 1 1-2.8-2.8c.3 0 .6 0 .8.1V9.4a6 6 0 1 0 5.2 5.9V8.9a7.9 7.9 0 0 0 4.4 1.4V7.1A4.8 4.8 0 0 1 16.6 2z"/></svg>'
+};
+const NETNAME={instagram:"Instagram",x:"X",facebook:"Facebook",tiktok:"TikTok"};
+const SOC={
+ fan:[["instagram","@willevyfbr","https://www.instagram.com/willevyfbr"],["x","@WillevyAccess","https://x.com/WillevyAccess"],["facebook","","https://www.facebook.com/profile.php?id=100090341714175"],["tiktok","@williamlevy_","https://www.tiktok.com/@williamlevy_"]],
+ ator:[["instagram","@willevy","https://www.instagram.com/willevy"],["x","@willylevy29","https://x.com/willylevy29"],["facebook","/williamlevy","https://www.facebook.com/williamlevy"],["tiktok","@williamlevyofficial","https://www.tiktok.com/@williamlevyofficial"]]
+};
+function blk(k,tit){ return '<div class="socrow"><h3 class="sochead">'+tit+'</h3><div class="soc">'+SOC[k].map(r=>'<a href="'+r[2]+'" target="_blank" rel="noopener noreferrer" aria-label="'+NETNAME[r[0]]+'" title="'+NETNAME[r[0]]+'">'+ICON[r[0]]+'</a>').join("")+'</div></div>'; }
+function renderRedes(){ $("redes").innerHTML=blk("fan",t("fan")); }
+function renderPage(){
+  $("inicio").hidden=true; $("cardswrap").hidden=true; $("redes").hidden=true; $("phwrap").hidden=true; $("none").hidden=true; $("upwrap").hidden=true;
+  $("head").hidden=false;
+  $("crumb").innerHTML='<a href="#">'+t("inicio")+'</a> › <span>William Levy</span>';
+  $("ftitle").textContent="William Levy";
+  $("fdesc").textContent=t("wl_desc");
+  $("wlpage").hidden=false;
+  $("wlpage").innerHTML='<h2>'+t("bio_h")+'</h2><p class="bio">'+t("wl_bio")+'</p><h2>'+t("redes")+'</h2>'+blk("ator",t("ator"));
+}
+function render(){
+  if(state.page==="wl"){ renderPage(); return; }
+  $("wlpage").hidden=true;
+  const p=state.path, home=!p;
+  $("inicio").hidden=!home; $("head").hidden=home;
+  $("upwrap").hidden = !(UPA && DB && p && p.k==="c");
+  if(!home){
+    const cr=['<a href="#">'+t("inicio")+'</a>'];
+    p.n.forEach((x,i)=>{ const sp={k:p.k,n:p.n.slice(0,i+1)}; cr.push(i===p.n.length-1?`<span>${dn(x)}</span>`:`<a href="#${route(sp)}">${dn(x)}</a>`); });
+    $("crumb").innerHTML=cr.join(" › ");
+    $("ftitle").textContent=dn(p.n[p.n.length-1]);
+    $("fdesc").textContent=descOf(p);
+    renderFolderCredit();
+  }
+  const qn=norm(state.q.trim());
+  let ks=kids(p);
+  if(home&&qn) ks=allPaths(null).filter(x=>{const l=x.n[x.n.length-1]; return norm(l).includes(qn)||norm(dn(l)).includes(qn);});
+  $("cardsh").textContent = t(home?(qn?"encontradas":"categorias"):"pastas");
+  $("cardswrap").hidden = ks.length===0;
+  $("tools").style.display = home ? "none" : "";
+  $("cards").innerHTML = ks.map(x=>card(x,home&&!!qn)).join("");
+  $("redes").hidden = !home;
+  if(home) renderRedes();
+  document.querySelectorAll("#cards .cat").forEach(b=>b.onclick=()=>{ location.hash=b.dataset.r; });
+  const q=norm(state.q.trim()), filtering=!!q||state.onlyFav;
+  let list = home ? FOTOS : (filtering ? inside(p) : inside(p).filter(f=>lv(f,p.k).length===p.n.length));
+  list = list.filter(f=>(!q||norm(lv(f,f.album?"a":"c").join(" ")+" "+f.titulo).includes(q))&&(!state.onlyFav||favs.has(String(f.id))));
+  if(home && !filtering) list=[];
+  state.list=list;
+  $("photoshead").textContent = t(filtering?"resultados":"fotos_h");
+  $("phwrap").hidden = !(list.length>0||filtering);
+  $("none").hidden = !(ks.length===0 && list.length===0 && !filtering && !home);
+  $("grid").innerHTML = list.map((f,i)=>
+    `<div class="ph" data-i="${i}"><img loading="lazy" src="${imgSrc(f)}" alt="${f.titulo}"><span class="wm"></span><button class="heart ${favs.has(String(f.id))?"on":""}" data-id="${f.id}" aria-label="Favoritar">♥</button><div class="cap">${f.titulo}</div></div>`
+  ).join("");
+  $("empty").hidden = list.length>0;
+  $("favBtn").classList.toggle("on", state.onlyFav);
+  document.querySelectorAll(".ph").forEach(el=>el.onclick=e=>{
+    if(e.target.classList.contains("heart")){
+      const id=e.target.dataset.id;
+      favs.has(id)?favs.delete(id):favs.add(id);
+      saveFavs(); e.target.classList.toggle("on");
+      if(state.onlyFav) render();
+      return;
+    }
+    openLb(+el.dataset.i);
+  });
+}
+let cur=0;
+function openLb(i){
+  cur=(i+state.list.length)%state.list.length;
+  const f=state.list[cur];
+  const trail=(f.album?[f.album,f.sub]:[f.cat,f.subcat,f.subsub,f.sub4,f.sub5]).filter(Boolean).map(dn).join(" › ");
+  $("lbimg").src=imgSrc(f); $("lbimg").alt=f.titulo;
+  $("lbcap").innerHTML=`${f.titulo}<br><small>${trail} · ${f.data.split("-").reverse().join("/")}</small>`;
+  $("lbdel").hidden=!(UPA&&DB); $("lbdel").dataset.sure="0"; $("lbdel").textContent=t("excluir");
+  showMeta(f);
+  $("lb").classList.add("open");
+}
+$("close").onclick=()=>$("lb").classList.remove("open");
+$("prev").onclick=()=>openLb(cur-1);
+$("next").onclick=()=>openLb(cur+1);
+document.addEventListener("keydown",e=>{
+  if(!$("lb").classList.contains("open")) return;
+  if(e.key==="Escape") $("lb").classList.remove("open");
+  if(e.key==="ArrowLeft") openLb(cur-1);
+  if(e.key==="ArrowRight") openLb(cur+1);
+});
+$("q").oninput=e=>{state.q=e.target.value;$("hq").value=state.q;render();};
+$("hq").oninput=e=>{state.q=e.target.value;$("q").value=state.q;render();};
+$("favBtn").onclick=()=>{state.onlyFav=!state.onlyFav;render();};
+$("allBtn").onclick=()=>{state.q="";state.onlyFav=false;$("q").value="";$("hq").value="";render();};
+// Cada pasta é uma página com link próprio (#nome)
+function currentHash(){ try{ return decodeURIComponent(location.hash.slice(1)); }catch(e){ return ""; } }
+function applyRoute(first){
+  const h=currentHash(), p=h ? (allPaths(null).find(x=>route(x)===h)||null) : null;
+  if(h==="william-levy"){ state.path=null; state.page="wl"; state.q=""; state.onlyFav=false; $("q").value=""; $("hq").value=""; render(); window.scrollTo(0,0); return; }
+  if(p||h===""){ state.page=null; state.path=p; state.q=""; state.onlyFav=false; $("q").value=""; $("hq").value=""; render(); window.scrollTo(0,0); }
+  else if(first){ state.page=null; state.path=null; render(); }
+}
+window.addEventListener("hashchange",()=>applyRoute(false));
+// ===== DESCRIÇÃO E CRÉDITO (somente quem edita a página) =====
+const pidOf=f=>String(f.id);
+function metaOf(f){ const m=META[pidOf(f)]||{}; return {desc:m.desc!==undefined?m.desc:(f.desc||""), credito:m.credito!==undefined?m.credito:(f.credito||"")}; }
+function folderCredit(f){ const L=lv(f,f.album?"a":"c"); for(let i=L.length;i>0;i--){ const k=(f.album?"album-":"")+L.slice(0,i).map(slug).join("-"); if(PMETA[k]&&PMETA[k].credito) return PMETA[k].credito; } return ""; }
+function showMeta(f){
+  const m=metaOf(f), cr=m.credito||folderCredit(f);
+  $("lbdesc").textContent=m.desc; $("lbdesc").hidden=!m.desc;
+  $("lbcred").textContent=cr?("© "+cr):""; $("lbcred").hidden=!cr;
+  $("lbedit").hidden=!(UPA&&DB); $("edform").hidden=true; $("edmsg").textContent="";
+}
+function renderFolderCredit(){
+  const p=state.path; if(!p||state.page) return;
+  const c=(PMETA[route(p)]&&PMETA[route(p)].credito)||"";
+  $("fcred").textContent=c?("© "+c):"";
+  $("fcedit").hidden=!(UPA&&DB);
+  if(document.activeElement!==$("fcin")) $("fcin").value=c;
+}
+$("lbedit").onclick=()=>{ const f=state.list[cur]; if(!f) return; const m=metaOf(f); $("eddesc").value=m.desc; $("edcred").value=m.credito; $("edform").hidden=false; };
+$("edcancel").onclick=()=>{ $("edform").hidden=true; };
+$("edsave").onclick=async()=>{
+  const f=state.list[cur]; if(!f||!DB) return;
+  try{ await DB.collection("meta").doc(pidOf(f)).set({desc:$("eddesc").value.trim(),credito:$("edcred").value.trim()}); $("edform").hidden=true; }
+  catch(e){ $("edmsg").textContent=t("erro"); }
+};
+$("fcsave").onclick=async()=>{
+  const p=state.path; if(!p||!DB) return;
+  try{ await DB.collection("pastas").doc(route(p)).set({credito:$("fcin").value.trim()}); }catch(e){}
+};
+// ===== PROTEÇÃO DAS IMAGENS (teste) =====
+const PROTECAO={menu:true,marca:false};
+document.body.classList.toggle("lock",PROTECAO.menu);
+document.body.classList.toggle("nowm",!PROTECAO.marca);
+document.addEventListener("contextmenu",e=>{ if(PROTECAO.menu && e.target.closest && e.target.closest(".ph,.cat,#lb")) e.preventDefault(); });
+document.addEventListener("dragstart",e=>{ if(PROTECAO.menu && e.target.tagName==="IMG") e.preventDefault(); });
+function rebuild(r){
+  FOTOS.length=0;
+  FOTOS.push(...BASE_ALL.filter(f=>!OCULT.has(String(f.id))), ...UPS);
+  const cnt={};
+  FOTOS.forEach(f=>{
+    const L=lv(f,f.album?"a":"c"), k=L.join("/");
+    cnt[k]=(cnt[k]||0)+1;
+    f.titulo=dn(L[L.length-1]||"Foto")+" "+cnt[k];
+  });
+  if(r) render();
+}
+applyLang();
+$("lang").onchange=e=>{ LANG=e.target.value; try{localStorage.setItem("lang",LANG);}catch(x){} applyLang(); rebuild(true); };
+rebuild(false);
+applyRoute(true);
+// ===== ENVIO DE FOTOS (quem pode editar a página) =====
+function shrink(file){
+  return new Promise((ok,err)=>{
+    const img=new Image(), u=URL.createObjectURL(file);
+    img.onload=()=>{
+      const r=Math.min(1,1600/Math.max(img.width,img.height)), w=Math.round(img.width*r), h=Math.round(img.height*r);
+      const c=document.createElement("canvas"); c.width=w; c.height=h; c.getContext("2d").drawImage(img,0,0,w,h);
+      c.toBlob(b=>{ URL.revokeObjectURL(u); b?ok({blob:b,w,h}):err(new Error("não foi possível reduzir a imagem")); },"image/jpeg",.82);
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(u); err(new Error("arquivo de imagem inválido")); };
+    img.src=u;
+  });
+}
+$("upfile").onchange=async e=>{
+  const files=[...e.target.files]; e.target.value="";
+  if(!files.length||!UPA||!DB||!state.path) return;
+  const L=state.path.n, msg=$("upmsg"); let okc=0, falha="";
+  for(let i=0;i<files.length;i++){
+    msg.textContent=t("enviando",i+1,files.length);
+    try{
+      const {blob,w,h}=await shrink(files[i]);
+      const r=await UPA.upload(blob,{type:"image/jpeg"});
+      await DB.collection("fotos").add({titulo:files[i].name.replace(/\.[^.]+$/,""),cat:L[0],subcat:L[1]||null,subsub:L[2]||null,sub4:L[3]||null,sub5:L[4]||null,w,h,data:new Date().toISOString().slice(0,10),asset:r.id,criado:Date.now(),credito:($("upsrc").value||"").trim()});
+      okc++;
+    }catch(err){ falha=t("falha")+((err&&err.message)||"erro no envio"); }
+  }
+  msg.textContent=t("enviadas",okc,files.length)+falha;
+};
+$("lbdel").onclick=async()=>{
+  const f=state.list[cur], b=$("lbdel");
+  if(!f||!UPA||!DB) return;
+  if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent=t("confirma"); return; }
+  try{ if(f.up){ await DB.collection("fotos").doc(f.docId).delete(); await UPA.delete(f.asset); } else { await DB.collection("ocultas").doc(String(f.id)).set({oculta:true}); } }catch(e){}
+  $("lb").classList.remove("open");
+};
+(async()=>{
+  try{ DB=await claude.use("db"); }catch(e){}
+  try{ UPA=await claude.use("assets"); }catch(e){}
+  if(DB){
+    try{
+      DB.collection("fotos").onSnapshot(snap=>{
+        const ups=snap.docs.map(d=>{ const x=d.data()||{}; return {id:"u_"+d.id,docId:d.id,titulo:x.titulo||"Foto",cat:x.cat,subcat:x.subcat,subsub:x.subsub,sub4:x.sub4,sub5:x.sub5,w:x.w||800,h:x.h||600,data:x.data||"2026-01-01",src:"/_blob/"+x.asset,asset:x.asset,up:true,criado:x.criado||0,credito:x.credito||"",desc:x.desc||""}; });
+        UPS=ups.sort((a,b)=>(a.criado-b.criado)||a.docId.localeCompare(b.docId)); rebuild(true);
+      },()=>{});
+      DB.collection("ocultas").onSnapshot(snap=>{ OCULT=new Set(snap.docs.map(d=>d.id)); rebuild(true); },()=>{});
+      DB.collection("meta").onSnapshot(snap=>{ META={}; snap.docs.forEach(d=>{ META[d.id]=d.data()||{}; }); const f=state.list&&state.list[cur]; if($("lb").classList.contains("open")&&f) showMeta(f); },()=>{});
+      DB.collection("pastas").onSnapshot(snap=>{ PMETA={}; snap.docs.forEach(d=>{ PMETA[d.id]=d.data()||{}; }); renderFolderCredit(); const f=state.list&&state.list[cur]; if($("lb").classList.contains("open")&&f) showMeta(f); },()=>{});
+    }catch(e){}
+  }
+  render();
+})();
+</script>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const auth = createClient('https://zecoclyihrlqgkmawwrp.supabase.co', 'sb_publishable_ODipoW4pcTPDCIgejxgvSA_6WyluHw5').auth;
+const loginBtn = document.querySelector('.loginbtn'), chip = document.getElementById('userchip');
+function showUser(user){
+  const name = user && ((user.user_metadata && user.user_metadata.username) || (user.email || '').split('@')[0]);
+  loginBtn.hidden = !!user;
+  chip.hidden = !user;
+  if(user){
+    document.getElementById('uname').textContent = name;
+    document.getElementById('umname').textContent = name;
+    document.getElementById('umemail').textContent = user.email || '';
+  } else closeMenu(false);
+}
+const userBtn = document.getElementById('userbtn'), menu = document.getElementById('umenu');
+const items = () => [...menu.querySelectorAll('[role="menuitem"]')];
+function openMenu(){ menu.hidden = false; userBtn.setAttribute('aria-expanded','true'); items()[0].focus(); }
+function closeMenu(refocus = true){
+  if(menu.hidden) return;
+  menu.hidden = true; userBtn.setAttribute('aria-expanded','false');
+  if(refocus) userBtn.focus();
+}
+userBtn.addEventListener('click', () => menu.hidden ? openMenu() : closeMenu());
+userBtn.addEventListener('keydown', e => { if(e.key === 'ArrowDown'){ e.preventDefault(); openMenu(); } });
+menu.addEventListener('keydown', e => {
+  const list = items(), i = list.indexOf(document.activeElement);
+  if(e.key === 'Escape'){ e.preventDefault(); closeMenu(); }
+  else if(e.key === 'ArrowDown'){ e.preventDefault(); list[(i + 1) % list.length].focus(); }
+  else if(e.key === 'ArrowUp'){ e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
+  else if(e.key === 'Tab') closeMenu(false);
+});
+document.addEventListener('click', e => { if(!chip.contains(e.target)) closeMenu(false); });
+auth.onAuthStateChange((_event, session) => showUser(session && session.user));
+document.getElementById('logout').addEventListener('click', () => auth.signOut());
+</script>
+</body>
+</html>

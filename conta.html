@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1FA2BF">
+<meta name="robots" content="noindex">
+<title>Mi cuenta — Galeria William Levy</title>
+<style>
+:root{color-scheme:dark;--bg:#162231;--text:#E6EFF1;--muted:#B9C1C8;--card:#1F3145;--line:#6581A4;--acc:#1FA2BF}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.5}
+a{color:inherit}
+
+.visual{display:none;margin:0;position:relative;flex:1 1 55%;overflow:hidden;background:#0d1620}
+.visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85;animation:settle 1.4s ease-out both}
+.visual::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#16223100 35%,#162231e6 100%)}
+.visual figcaption{position:absolute;left:48px;right:48px;bottom:44px;z-index:1;display:flex;flex-direction:column;gap:10px}
+.visual .mark{font-family:Georgia,serif;font-size:clamp(34px,3.6vw,52px);line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.visual .mark em{font-style:italic;color:var(--acc)}
+.frame-no{display:flex;align-items:center;gap:10px;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.frame-no::before{content:"";width:28px;height:1px;background:var(--acc)}
+
+.panel{flex:1 1 45%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:72px 24px 32px;min-width:0}
+.wrap{width:min(400px,100%);display:flex;flex-direction:column;gap:28px}
+.wrap[hidden]{display:none}
+.brand{font-family:Georgia,serif;font-size:20px;letter-spacing:.02em;text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand .dot{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+
+.profile{display:flex;align-items:center;gap:16px;min-width:0}
+.avatar{flex:none;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--acc);color:var(--acc);font:400 28px/1 Georgia,serif}
+.head{display:flex;flex-direction:column;gap:4px;min-width:0}
+.eyebrow{color:var(--acc);font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2em}
+.head h1{font-family:Georgia,serif;font-weight:400;font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
+
+.details{margin:0;display:flex;flex-direction:column;border:1px solid #6581A466;border-radius:12px;background:var(--card)}
+.details div{display:flex;justify-content:space-between;gap:16px;padding:12px 16px;font-size:14px}
+.details div+div{border-top:1px solid #6581A440}
+.details dt{color:var(--muted)}
+.details dd{margin:0;text-align:right;overflow-wrap:anywhere;min-width:0}
+
+form{display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{font-size:13px;font-weight:600}
+.inline{display:flex;gap:8px}
+.field input{flex:1;min-width:0;padding:12px 14px;border:1px solid #6581A480;border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:16px;outline:none;transition:border-color .15s,box-shadow .15s}
+.field input:hover{border-color:var(--line)}
+.field input:focus-visible{border-color:var(--acc);box-shadow:0 0 0 3px #1FA2BF40}
+.btn{border:0;border-radius:12px;padding:12px 18px;background:var(--acc);color:var(--bg);font:700 14px/1.2 system-ui,sans-serif;cursor:pointer;transition:filter .15s}
+.btn:hover{filter:brightness(1.1)}
+.btn:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.btn:disabled{opacity:.65;cursor:wait}
+.message{display:none;padding:10px 14px;border-radius:10px;font-size:14px}
+.message.error{display:block;background:#7e294033;border:1px solid #e65d7b80}
+.message.success{display:block;background:#24654b33;border:1px solid #76e0bd80}
+
+.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:22px;border-top:1px solid #6581A440}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;text-decoration:none}
+.back:hover{color:var(--text)}
+.signout{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #6581A480;border-radius:10px;background:none;color:var(--text);font:600 13px system-ui,sans-serif;cursor:pointer}
+.signout:hover{border-color:#e65d7b;color:#ffd7df}
+.signout:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.signout svg{width:16px;height:16px}
+.loading{color:var(--muted);font-size:14px}
+
+.likes{display:flex;flex-direction:column;gap:14px}
+.likes-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.likes-head h2{font-family:Georgia,serif;font-weight:400;font-size:22px;line-height:1.2;margin:0}
+.likes-head .count{color:var(--muted);font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em}
+.likes-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.likes-grid li{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--card);border:1px solid #6581A440}
+.likes-grid .open{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.likes-grid .open:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.likes-grid img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.likes-grid li:hover img{transform:scale(1.04)}
+.likes-grid .unlike{position:absolute;top:6px;right:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:#162231cc;color:var(--acc);cursor:pointer}
+.likes-grid .unlike svg{width:15px;height:15px}
+.likes-grid .unlike:hover{color:#ffd7df}
+.likes-grid .unlike:focus-visible{outline:2px solid var(--text);outline-offset:1px}
+.likes-empty{margin:0;padding:18px 16px;border:1px dashed #6581A466;border-radius:12px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:8px}
+.likes-empty a{color:var(--acc);font-weight:600;text-decoration:none}
+.likes-empty a:hover{text-decoration:underline}
+
+.viewer{border:0;padding:0;background:none;color:var(--text);max-width:min(1100px,94vw);max-height:92vh}
+.viewer::backdrop{background:#0d1620e6}
+.viewer figure{margin:0;display:flex;flex-direction:column;gap:10px}
+.viewer img{display:block;max-width:100%;max-height:80vh;border-radius:8px;margin:0 auto}
+.viewer figcaption{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:14px;color:var(--muted)}
+.viewer .close{border:1px solid #6581A480;border-radius:10px;background:var(--card);color:var(--text);font:600 13px system-ui,sans-serif;padding:8px 14px;cursor:pointer}
+.viewer .close:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+.langbtn{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));right:16px;z-index:2;display:flex;align-items:center;gap:6px;font:600 12px system-ui,sans-serif;padding:7px 10px;border-radius:999px;border:1px solid #6581A480;background:var(--card);color:var(--text);cursor:pointer}
+.langbtn:hover{border-color:var(--line)}
+.langbtn:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.langbtn svg{width:16px;height:16px}
+.langbtn select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+
+.wrap>*{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.wrap>*:nth-child(2){animation-delay:.06s}.wrap>*:nth-child(3){animation-delay:.12s}.wrap>*:nth-child(4){animation-delay:.18s}.wrap>*:nth-child(5){animation-delay:.24s}.wrap>*:nth-child(6){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes settle{from{opacity:0;transform:scale(1.06)}to{opacity:.85;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(min-width:900px){.visual{display:block;position:sticky;top:0;height:100vh;height:100dvh}.panel{padding:64px 48px}}
+@media(max-width:480px){.head h1{font-size:28px}.avatar{width:56px;height:56px;font-size:24px}}
+</style>
+</head>
+<body>
+<label class="langbtn" title="Idioma"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></svg><span id="langcode">ES</span><select id="lang" aria-label="Idioma"><option value="es">Español</option><option value="pt">Português</option><option value="en">English</option><option value="it">Italiano</option></select></label>
+<figure class="visual" aria-hidden="true">
+  <img src="img/login-lightbox.jpg" alt="">
+  <figcaption>
+    <span class="frame-no">Galeria · Archivo</span>
+    <p class="mark">Galeria <em>William Levy</em></p>
+  </figcaption>
+</figure>
+<main class="panel">
+  <p class="loading" id="loading" role="status"><span>Cargando...</span></p>
+  <div class="wrap" id="account" hidden>
+    <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span>Galeria William Levy</a>
+    <header class="profile">
+      <div class="avatar" id="avatar" aria-hidden="true"></div>
+      <div class="head">
+        <div class="eyebrow"><span>MI CUENTA</span></div>
+        <h1 id="name"></h1>
+      </div>
+    </header>
+    <dl class="details">
+      <div><dt><span>Correo</span></dt><dd id="email"></dd></div>
+      <div><dt><span>Miembro desde</span></dt><dd id="since"></dd></div>
+    </dl>
+    <form id="nameForm">
+      <div class="field">
+        <label for="username">Nombre visible</label>
+        <div class="inline">
+          <input id="username" maxlength="30" autocomplete="nickname" required>
+          <button class="btn" id="save" type="submit">Guardar</button>
+        </div>
+      </div>
+      <div id="message" class="message" role="status"></div>
+    </form>
+    <section class="likes" aria-labelledby="likesTitle">
+      <div class="likes-head">
+        <h2 id="likesTitle"><span>Fotos que me gustan</span></h2>
+        <span class="count" id="likesCount"></span>
+      </div>
+      <ul class="likes-grid" id="likesGrid" hidden></ul>
+      <p class="likes-empty" id="likesEmpty" hidden>
+        <span>Aún no has marcado ninguna foto. Toca el corazón en una foto de la galería para guardarla aquí.</span>
+        <a href="index.html"><span>Explorar la galería</span></a>
+      </p>
+      <p class="loading" id="likesLoading" role="status"><span>Cargando...</span></p>
+    </section>
+    <div class="actions">
+      <a class="back" href="index.html"><span>← Volver a la galería</span></a>
+      <button type="button" class="signout" id="signout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Cerrar sesión</span></button>
+    </div>
+  </div>
+</main>
+<dialog class="viewer" id="viewer" aria-labelledby="viewerCap">
+  <figure>
+    <img id="viewerImg" alt="">
+    <figcaption><span id="viewerCap"></span><button type="button" class="close" id="viewerClose"><span>Cerrar</span></button></figcaption>
+  </figure>
+</dialog>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const auth = createClient('https://zecoclyihrlqgkmawwrp.supabase.co', 'sb_publishable_ODipoW4pcTPDCIgejxgvSA_6WyluHw5').auth;
+
+// Idiomas: texto em espanhol -> [português, inglês, italiano]
+const T = {
+ 'Cargando...':['Carregando...','Loading...','Caricamento...'],
+ 'MI CUENTA':['MINHA CONTA','MY ACCOUNT','IL MIO ACCOUNT'],
+ 'Correo':['E-mail','Email','E-mail'],
+ 'Miembro desde':['Membro desde','Member since','Membro dal'],
+ 'Nombre visible':['Nome exibido','Display name','Nome visibile'],
+ 'Guardar':['Salvar','Save','Salva'],
+ 'Guardando...':['Salvando...','Saving...','Salvataggio...'],
+ '← Volver a la galería':['← Voltar para a galeria','← Back to the gallery','← Torna alla galleria'],
+ 'Cerrar sesión':['Sair','Sign out','Esci'],
+ 'Nombre actualizado.':['Nome atualizado.','Name updated.','Nome aggiornato.'],
+ 'No se pudo guardar. Inténtalo de nuevo.':['Não foi possível salvar. Tente novamente.','Could not save. Please try again.','Salvataggio non riuscito. Riprova.'],
+ 'Fotos que me gustan':['Fotos que curti','Photos I liked','Foto che mi piacciono'],
+ 'Aún no has marcado ninguna foto. Toca el corazón en una foto de la galería para guardarla aquí.':['Você ainda não curtiu nenhuma foto. Toque no coração de uma foto na galeria para guardá-la aqui.','You haven\'t liked any photos yet. Tap the heart on a gallery photo to keep it here.','Non hai ancora messo mi piace a nessuna foto. Tocca il cuore su una foto della galleria per salvarla qui.'],
+ 'Explorar la galería':['Explorar a galeria','Explore the gallery','Esplora la galleria'],
+ 'Cerrar':['Fechar','Close','Chiudi'],
+ 'Quitar me gusta':['Descurtir','Unlike','Togli mi piace'],
+ 'Ampliar':['Ampliar','Enlarge','Ingrandisci'],
+ 'foto':['foto','photo','foto'],
+ 'fotos':['fotos','photos','foto']
+};
+const LOCALE = {es:'es-ES',pt:'pt-BR',en:'en-US',it:'it-IT'};
+let LANG = 'es';
+try { const v = localStorage.getItem('lang'); if (LOCALE[v]) LANG = v; } catch (e) {}
+const t = es => LANG === 'es' || !T[es] ? es : T[es][['pt','en','it'].indexOf(LANG)];
+
+const nodes = [...document.querySelectorAll('main span, main label, main .btn, dialog span')]
+  .filter(n => T[n.textContent.trim()]).map(n => [n, n.textContent.trim()]);
+let user = null;
+function applyLang(){
+  nodes.forEach(([n, es]) => n.textContent = t(es));
+  document.documentElement.lang = LANG;
+  document.getElementById('lang').value = LANG;
+  document.getElementById('langcode').textContent = LANG.toUpperCase();
+  document.title = `${t('MI CUENTA').charAt(0)}${t('MI CUENTA').slice(1).toLowerCase()} — Galeria William Levy`;
+  if (user) document.getElementById('since').textContent =
+    new Date(user.created_at).toLocaleDateString(LOCALE[LANG], {day:'numeric', month:'long', year:'numeric'});
+  if (likedLoaded) renderLikes();
+}
+
+// Curtidas: mesma lista "favs" usada pelo coração da galeria (index.html)
+const HIDDEN_IDS = new Set(['18']);
+let likedLoaded = false;
+function readFavs(){ try { return JSON.parse(localStorage.getItem('favs') || '[]').map(String); } catch (e) { return []; } }
+function writeFavs(ids){ try { localStorage.setItem('favs', JSON.stringify(ids)); } catch (e) {} }
+function likedPhotos(){
+  const ids = readFavs();
+  const fotos = window.FOTOS_GALERIA || [];
+  return ids.map(id => fotos.find(f => String(f.id) === id && !HIDDEN_IDS.has(id))).filter(Boolean);
+}
+const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.7 1.2 5.2 3 1.5-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+function renderLikes(){
+  const list = likedPhotos(), grid = document.getElementById('likesGrid');
+  document.getElementById('likesLoading').hidden = true;
+  document.getElementById('likesCount').textContent = list.length ? `${list.length} ${t(list.length === 1 ? 'foto' : 'fotos')}` : '';
+  document.getElementById('likesEmpty').hidden = list.length > 0;
+  grid.hidden = list.length === 0;
+  grid.replaceChildren(...list.map(f => {
+    const li = document.createElement('li');
+    const open = document.createElement('button');
+    open.type = 'button'; open.className = 'open';
+    open.setAttribute('aria-label', `${t('Ampliar')}: ${f.titulo}`);
+    const img = document.createElement('img');
+    img.src = f.src; img.alt = ''; img.loading = 'lazy';
+    open.append(img);
+    open.addEventListener('click', () => openViewer(f));
+    const unlike = document.createElement('button');
+    unlike.type = 'button'; unlike.className = 'unlike';
+    unlike.setAttribute('aria-label', `${t('Quitar me gusta')}: ${f.titulo}`);
+    unlike.innerHTML = heart;
+    unlike.addEventListener('click', () => { writeFavs(readFavs().filter(id => id !== String(f.id))); renderLikes(); });
+    li.append(open, unlike);
+    return li;
+  }));
+}
+const viewer = document.getElementById('viewer');
+function openViewer(f){
+  const img = document.getElementById('viewerImg');
+  img.src = f.src; img.alt = f.titulo;
+  document.getElementById('viewerCap').textContent = f.titulo;
+  viewer.showModal();
+}
+document.getElementById('viewerClose').addEventListener('click', () => viewer.close());
+viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
+function loadLikes(){
+  if (likedLoaded || document.getElementById('fotosScript')) return;
+  const s = document.createElement('script');
+  s.id = 'fotosScript';
+  s.src = 'fotos.js';
+  s.onload = () => {
+    const expose = document.createElement('script');
+    expose.textContent = 'window.FOTOS_GALERIA = FOTOS;';
+    document.head.append(expose);
+    likedLoaded = true;
+    renderLikes();
+  };
+  document.head.append(s);
+}
+window.addEventListener('storage', e => { if (e.key === 'favs' && likedLoaded) renderLikes(); });
+document.getElementById('lang').addEventListener('change', e => {
+  LANG = e.target.value;
+  try { localStorage.setItem('lang', LANG); } catch (x) {}
+  applyLang();
+});
+
+const displayName = u => (u.user_metadata && u.user_metadata.username) || (u.email || '').split('@')[0];
+function render(){
+  const name = displayName(user);
+  document.getElementById('name').textContent = name;
+  document.getElementById('avatar').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('email').textContent = user.email || '';
+  document.getElementById('username').value = name;
+  applyLang();
+}
+
+auth.onAuthStateChange((_event, session) => {
+  if (!session) { window.location.replace('login.html'); return; }
+  user = session.user;
+  render();
+  document.getElementById('loading').hidden = true;
+  document.getElementById('account').hidden = false;
+  loadLikes();
+});
+
+const message = document.getElementById('message'), save = document.getElementById('save');
+function showMessage(text, type){ message.textContent = t(text); message.className = `message ${type}`; }
+document.getElementById('nameForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const username = document.getElementById('username').value.trim().slice(0, 30);
+  if (!username) return;
+  save.disabled = true; save.textContent = t('Guardando...');
+  const { data, error } = await auth.updateUser({ data: { username } });
+  save.disabled = false; save.textContent = t('Guardar');
+  if (error) { showMessage('No se pudo guardar. Inténtalo de nuevo.', 'error'); return; }
+  user = data.user; render();
+  showMessage('Nombre actualizado.', 'success');
+});
+document.getElementById('signout').addEventListener('click', async () => {
+  await auth.signOut();
+  window.location.href = 'index.html';
+});
+</script>
+</body>
+</html>
