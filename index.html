@@ -55,6 +55,14 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 40px}
 .hero h1{margin:0 0 10px;font-size:2rem}
 .hero p{margin:0 auto;max-width:560px;color:var(--muted);line-height:1.5}
 h2{font-size:1.2rem;margin:32px 0 12px;border-bottom:2px solid var(--acc);padding-bottom:6px}
+.photos-heading{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--acc);margin:22px 0 30px;min-height:28px}
+.photos-heading h2{font-size:1.05rem;line-height:1.25;margin:0;padding:2px 9px 3px;border:0;background:var(--acc);color:var(--onacc);flex:none}
+.photos-heading #tools2{width:auto;margin:0 0 0 auto;padding:0;border:0;gap:7px;flex-wrap:nowrap}
+.photos-heading #tools2 #upwrap,.photos-heading #tools2 #albwrap{margin:0!important;gap:7px}
+.photos-heading #tools2 .btn{width:34px;height:28px;padding:4px;justify-content:center;border-radius:5px}
+.photos-heading #tools2 .ib svg{width:16px;height:16px}
+.photos-heading #tools2 .ib>span[aria-hidden="true"]{font-size:1rem}
+.photos-heading #upmsg{display:none}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .cat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0;cursor:pointer;text-align:left;overflow:hidden;font:inherit;color:inherit}
 .cat img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
@@ -62,15 +70,14 @@ h2{font-size:1.2rem;margin:32px 0 12px;border-bottom:2px solid var(--acc);paddin
 .cat b{display:block;font-size:.95rem}
 .cat span{color:var(--muted)}
 .cat.on{outline:2px solid var(--acc)}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;font-family:system-ui,sans-serif}
-input[type=search]{flex:1;min-width:180px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:1rem}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:40px 0 14px;padding-top:16px;border-top:2px solid var(--acc);font-family:system-ui,sans-serif}
+input[type=search]{flex:1;min-width:120px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:1rem}
 .btn{padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;font-size:.9rem}
 .btn.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
-.grid{columns:2 150px;column-gap:10px}
-@media(min-width:700px){.grid{columns:4}}
-.ph{break-inside:avoid;margin-bottom:10px;position:relative;border-radius:8px;overflow:hidden;background:var(--card);cursor:pointer}
-.ph img{width:100%;display:block}
-.ph .cap{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font:.75rem system-ui,sans-serif}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start}
+.ph{min-width:0;aspect-ratio:3/5;position:relative;border-radius:7px;overflow:hidden;background:var(--card);cursor:pointer}
+.ph img{width:100%;height:100%;display:block;object-fit:cover}
+.ph .cap{position:absolute;left:0;right:0;bottom:0;padding:12px 5px 4px;background:linear-gradient(transparent,rgba(0,0,0,.62));color:#fff;font:600 .62rem system-ui,sans-serif;line-height:1.2}
 .heart{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.45);color:#fff;border:0;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:1rem}
 .heart.on{color:#1FA2BF}
 .empty{color:var(--muted);font-family:system-ui,sans-serif;padding:20px 0}
@@ -86,6 +93,7 @@ input[type=search]{flex:1;min-width:180px;padding:10px 12px;border-radius:8px;bo
 footer{text-align:center;color:var(--muted);font:.8rem system-ui,sans-serif;padding:24px 16px}
 .crumb{font:.9rem system-ui,sans-serif;color:var(--muted);margin:22px 0 6px}.crumb a{color:var(--acc);text-decoration:none}
 .ftitle{margin:0 0 6px;font-size:1.8rem}
+@media(max-width:520px){main{padding-left:14px;padding-right:14px}.grid{gap:9px}.ph{border-radius:6px}.photos-heading{margin-bottom:30px}.photos-heading #tools2 .btn{width:32px;height:27px}.tools{gap:6px}.tools input[type=search]{min-width:100px}.tools .btn{padding:7px 9px;font-size:.78rem}}
 .cat em{display:block;font-style:normal;font-size:.78rem;color:var(--muted);margin:3px 0 6px;line-height:1.35}
 .bio{max-width:680px;line-height:1.65;margin:8px 0 18px;font-family:system-ui,sans-serif;font-size:.95rem}
 .socrow{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;margin:16px 0}
@@ -163,21 +171,17 @@ body.selection-mode .ph{outline:2px solid var(--acc);outline-offset:2px}
     <p id="fcred" style="margin:0 0 4px;color:var(--muted);font-family:system-ui,sans-serif;font-size:.85rem"></p>
     <div id="fcedit" hidden style="margin:6px 0;font-family:system-ui,sans-serif"><input id="fcin" maxlength="120" style="width:min(360px,100%);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit"> <button class="btn" id="fcsave" data-i="salvar">Salvar</button></div>
     </div>
-  <div id="tools2"><div id="upwrap" hidden style="margin:10px 0 4px;font-family:system-ui,sans-serif"><input id="upsrc" maxlength="120" style="display:block;margin-bottom:8px;width:min(360px,100%);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit"><label class="btn ib" title="Enviar fotos" aria-label="Enviar fotos"><span aria-hidden="true">+</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01" /></svg><span data-i="enviar" hidden>Enviar fotos para esta pasta</span><input type="file" id="upfile" accept="image/*" multiple hidden></label> <span id="upmsg" style="color:var(--muted);font-size:.85rem;margin-left:8px"></span></div>
-  <div id="albwrap" hidden style="margin:10px 0"><button class="btn ib" type="button" id="albnew" title="Criar álbum" aria-label="Criar álbum"><span aria-hidden="true">+</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg></button> <button class="btn" type="button" id="albdel" hidden>Excluir álbum</button></div>
-  </div>
-  <div id="cardswrap">
+<div id="cardswrap">
     <h2 id="cardsh">Categorias</h2>
     <div class="cats" id="cards"></div>
   </div>
   <section id="wlpage" hidden></section>
   <div id="phwrap">
-    <h2 id="photoshead">Fotos recentes</h2>
-    <div class="tools" id="tools">
-      <input type="search" id="q" placeholder="Buscar por título…">
-      <button class="btn" id="favBtn" data-i="fav">♥ Favoritas</button>
-      <button class="btn" id="allBtn" data-i="limpar">Limpar</button>
-    </div>
+    <div class="photos-heading">
+      <h2 id="photoshead">Fotos recentes</h2>
+      <div id="tools2"><div id="upwrap" hidden style="margin:10px 0 4px;font-family:system-ui,sans-serif"><input id="upsrc" maxlength="120" style="display:block;margin-bottom:8px;width:min(360px,100%);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit"><label class="btn ib" title="Enviar fotos" aria-label="Enviar fotos"><span aria-hidden="true">+</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01" /></svg><span data-i="enviar" hidden>Enviar fotos para esta pasta</span><input type="file" id="upfile" accept="image/*" multiple hidden></label> <span id="upmsg" style="color:var(--muted);font-size:.85rem;margin-left:8px"></span></div>
+  <div id="albwrap" hidden style="margin:10px 0"><button class="btn ib" type="button" id="albnew" title="Criar álbum" aria-label="Criar álbum"><span aria-hidden="true">+</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg></button> <button class="btn" type="button" id="albdel" hidden>Excluir álbum</button></div>
+  </div>
     <div id="bulkbar" hidden style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-family:system-ui,sans-serif">
       <label style="display:flex;align-items:center;gap:7px"><input type="checkbox" id="selectall"> <span>Selecionar tudo</span></label>
       <span id="selectedcount" style="color:var(--muted);font-size:.88rem">0 selecionadas</span>
@@ -187,6 +191,11 @@ body.selection-mode .ph{outline:2px solid var(--acc);outline-offset:2px}
     </div>
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty" data-i="vazio" hidden>Nenhuma foto encontrada.</div>
+    <div class="tools" id="tools">
+      <input type="search" id="q" placeholder="Buscar por título…">
+      <button class="btn" id="favBtn" data-i="fav">♥ Favoritas</button>
+      <button class="btn" id="allBtn" data-i="limpar">Limpar</button>
+    </div>
   </div>
   <div class="empty" id="none" data-i="semfotos" hidden>Esta pasta ainda não tem fotos.</div>
 </main>
