@@ -172,6 +172,7 @@ body.nowm .wm{display:none}
 </div>
 
 <script src="fotos.js"></script>
+<script src="supa.js"></script>
 <script>
 // ===== SUAS FOTOS =====
 // Troque "src" pelo caminho real de cada imagem (ex.: "fotos/praia1.jpg").
@@ -363,7 +364,7 @@ function imgSrc(f){
 
 const BASE_ALL = FOTOS.slice();
 let UPS=[], OCULT=new Set(["18"]), META={}, PMETA={};
-let UPA=null, DB=null;
+let UPA=null, DB=null, ASSET_URL=null;
 // (redes sociais abaixo)
 let state = {path:null, q:"", onlyFav:false, list:[]};
 const slug = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
@@ -580,12 +581,12 @@ $("lbdel").onclick=async()=>{
   $("lb").classList.remove("open");
 };
 (async()=>{
-  try{ DB=await claude.use("db"); }catch(e){}
-  try{ UPA=await claude.use("assets"); }catch(e){}
+  render();
+  try{ ({db:DB, assets:UPA, url:ASSET_URL}=await ligarSupabase()); }catch(e){ console.error(e); }
   if(DB){
     try{
       DB.collection("fotos").onSnapshot(snap=>{
-        const ups=snap.docs.map(d=>{ const x=d.data()||{}; return {id:"u_"+d.id,docId:d.id,titulo:x.titulo||"Foto",cat:x.cat,subcat:x.subcat,subsub:x.subsub,sub4:x.sub4,sub5:x.sub5,w:x.w||800,h:x.h||600,data:x.data||"2026-01-01",src:"/_blob/"+x.asset,asset:x.asset,up:true,criado:x.criado||0,credito:x.credito||"",desc:x.desc||""}; });
+        const ups=snap.docs.map(d=>{ const x=d.data()||{}; return {id:"u_"+d.id,docId:d.id,titulo:x.titulo||"Foto",cat:x.cat,subcat:x.subcat,subsub:x.subsub,sub4:x.sub4,sub5:x.sub5,w:x.w||800,h:x.h||600,data:x.data||"2026-01-01",src:ASSET_URL(x.asset),asset:x.asset,up:true,criado:x.criado||0,credito:x.credito||"",desc:x.desc||""}; });
         UPS=ups.sort((a,b)=>(a.criado-b.criado)||a.docId.localeCompare(b.docId)); rebuild(true);
       },()=>{});
       DB.collection("ocultas").onSnapshot(snap=>{ OCULT=new Set(snap.docs.map(d=>d.id)); rebuild(true); },()=>{});
