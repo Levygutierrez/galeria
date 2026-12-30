@@ -139,6 +139,7 @@ body.nowm .wm{display:none}
     <div id="fcedit" hidden style="margin:6px 0;font-family:system-ui,sans-serif"><input id="fcin" maxlength="120" style="width:min(360px,100%);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit"> <button class="btn" id="fcsave" data-i="salvar">Salvar</button></div>
     <div id="upwrap" hidden style="margin:10px 0 4px;font-family:system-ui,sans-serif"><input id="upsrc" maxlength="120" style="display:block;margin-bottom:8px;width:min(360px,100%);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit"><label class="btn" style="cursor:pointer;display:inline-block">＋ <span data-i="enviar">Enviar fotos para esta pasta</span><input type="file" id="upfile" accept="image/*" multiple hidden></label> <span id="upmsg" style="color:var(--muted);font-size:.85rem;margin-left:8px"></span></div>
   </div>
+  <div id="albwrap" hidden style="margin:10px 0"><button class="btn" type="button" id="albnew">+ Criar álbum</button> <button class="btn" type="button" id="albdel" hidden>Excluir álbum</button></div>
   <div id="cardswrap">
     <h2 id="cardsh">Categorias</h2>
     <div class="cats" id="cards"></div>
@@ -372,18 +373,20 @@ let UPA=null, DB=null, ASSET_URL=null;
 let state = {path:null, q:"", onlyFav:false, list:[]};
 const slug = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const norm = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+let ALBUNS=[];
 const lv = (f,k) => (k==="c"?[f.cat,f.subcat,f.subsub,f.sub4,f.sub5]:[f.album,f.sub]).filter(Boolean);
 const inside = p => FOTOS.filter(f=>{const L=lv(f,p.k);return p.n.every((x,i)=>L[i]===x);});
 function kids(p){
   if(!p){
     const albs=[...new Set(FOTOS.filter(f=>f.album).map(f=>f.album))];
-    return [...CATEGORIAS.map(c=>({k:"c",n:[c]})), ...albs.map(a=>({k:"a",n:[a]}))];
+    return [...new Set([...CATEGORIAS, ...ALBUNS.filter(a=>!a.pai.length).map(a=>a.nome)])].map(c=>({k:"c",n:[c]})).concat( albs.map(a=>({k:"a",n:[a]})));
   }
   const d=p.n.length, names=new Set();
   let cfg=[];
   if(p.k==="c") cfg=PASTAS[p.n.join("/")]||[];
   else if(d===1) cfg=SUBALBUNS[p.n[0]]||[];
   cfg.forEach(x=>names.add(x));
+  if(p.k==="c") ALBUNS.filter(a=>a.pai.join("/")===p.n.join("/")).forEach(a=>names.add(a.nome));
   FOTOS.forEach(f=>{const L=lv(f,p.k); if(L.length>d && p.n.every((x,i)=>L[i]===x)) names.add(L[d]);});
   return [...names].map(x=>({k:p.k,n:[...p.n,x]}));
 }
@@ -432,6 +435,20 @@ function render(){
     $("fdesc").textContent=descOf(p);
     renderFolderCredit();
   }
+  const own=p&&ALBUNS.find(a=>[...a.pai,a.nome].join("/")===p.n.join("/"));
+  $("albwrap").hidden = !(UPA && DB) || (!!p && (p.k!=="c" || p.n.length>=5));
+  $("albdel").hidden = !(own && !inside(p).length && !kids(p).length);
+  $("albdel").onclick=async()=>{
+    if(!confirm("Excluir este álbum vazio?")) return;
+    try{ await DB.collection("albuns").doc(own.id).delete(); location.hash=p.n.length>1?route({k:"c",n:p.n.slice(0,-1)}):""; }catch(e){ alert(e.message); }
+  };
+  $("albnew").onclick=async()=>{
+    const nome=(prompt("Nome do novo álbum:")||"").trim().slice(0,60);
+    if(!nome) return;
+    if(!slug(nome) || /[\/<>"&]/.test(nome)){ alert('Use letras ou números, sem / < > " &'); return; }
+    if(kids(p).some(c=>slug(c.n[c.n.length-1])===slug(nome))){ alert("Já existe uma pasta com esse nome."); return; }
+    try{ await DB.collection("albuns").add({pai:p?p.n:[], nome}); }catch(e){ alert(e.message); }
+  };
   const qn=norm(state.q.trim());
   let ks=kids(p);
   if(home&&qn) ks=allPaths(null).filter(x=>{const l=x.n[x.n.length-1]; return norm(l).includes(qn)||norm(dn(l)).includes(qn);});
@@ -592,6 +609,7 @@ $("lbdel").onclick=async()=>{
         const ups=snap.docs.map(d=>{ const x=d.data()||{}; return {id:"u_"+d.id,docId:d.id,titulo:x.titulo||"Foto",cat:x.cat,subcat:x.subcat,subsub:x.subsub,sub4:x.sub4,sub5:x.sub5,w:x.w||800,h:x.h||600,data:x.data||"2026-01-01",src:ASSET_URL(x.asset),asset:x.asset,up:true,criado:x.criado||0,credito:x.credito||"",desc:x.desc||""}; });
         UPS=ups.sort((a,b)=>(a.criado-b.criado)||a.docId.localeCompare(b.docId)); rebuild(true);
       },()=>{});
+      DB.collection("albuns").onSnapshot(snap=>{ ALBUNS=snap.docs.map(d=>({id:d.id, ...d.data()})); applyRoute(false); render(); },()=>{});
       DB.collection("ocultas").onSnapshot(snap=>{ OCULT=new Set(snap.docs.map(d=>d.id)); rebuild(true); },()=>{});
       DB.collection("meta").onSnapshot(snap=>{ META={}; snap.docs.forEach(d=>{ META[d.id]=d.data()||{}; }); const f=state.list&&state.list[cur]; if($("lb").classList.contains("open")&&f) showMeta(f); },()=>{});
       DB.collection("pastas").onSnapshot(snap=>{ PMETA={}; snap.docs.forEach(d=>{ PMETA[d.id]=d.data()||{}; }); renderFolderCredit(); const f=state.list&&state.list[cur]; if($("lb").classList.contains("open")&&f) showMeta(f); },()=>{});
