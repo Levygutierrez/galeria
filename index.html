@@ -119,6 +119,13 @@ body.nowm .wm{display:none}
 .ib{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
 #tools2 .ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #tools2 [hidden]{display:none!important}
+#tools2{width:100%;padding:2px 0 12px;border-bottom:3px solid var(--acc);margin:8px 0 18px;}
+#tools2 #upwrap,#tools2 #albwrap{display:flex;align-items:center;gap:8px}
+.rename-item{position:absolute;left:6px;top:6px;z-index:2;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--fg);font: .75rem system-ui,sans-serif;cursor:pointer}
+.cat{position:relative}
+.cat .rename-item{top:6px;left:6px}
+.ph .rename-item{top:6px;left:6px}
+
 </style>
 </head>
 <body>
@@ -405,12 +412,14 @@ function kids(p){
   return [...names].map(x=>({k:p.k,n:[...p.n,x]}));
 }
 const route = p => (p.k==="a"?"album-":"")+p.n.map(slug).join("-");
+const folderName = p => (PMETA[route(p)]&&PMETA[route(p)].nome)||dn(p.n[p.n.length-1]);
+const photoTitle = f => (META[pidOf(f)]&&META[pidOf(f)].titulo)||f.titulo;
 const allPaths = p => kids(p).flatMap(c=>[c,...allPaths(c)]);
 function card(p,sp){
   const fs=inside(p), last=p.n[p.n.length-1];
   const cover=fs[0]||{id:last.length+3,w:400,h:300};
   const desc=(sp&&p.n.length>1)?p.n.slice(0,-1).map(dn).join(" › "):descOf(p);
-  return `<button class="cat" data-r="${route(p)}"><img src="${imgSrc(cover)}" alt=""><div><b>${dn(last)}</b>${desc?`<em>${desc}</em>`:""}<span>${fs.length} ${t(fs.length===1?"foto":"fotos")}</span></div></button>`;
+  return `<button class="cat" data-r="${route(p)}"><img src="${imgSrc(cover)}" alt=""><div><b>${folderName(p)}</b>${desc?`<em>${desc}</em>`:""}<span>${fs.length} ${t(fs.length===1?"foto":"fotos")}</span></div>${UPA&&DB?`<span class="rename-item" data-rename-folder="${route(p)}" role="button" tabindex="0" title="Renomear álbum/pasta">✎</span>`:""}</button>`;
 }
 // ===== REDES SOCIAIS =====
 const ICON={
@@ -444,9 +453,9 @@ function render(){
   $("upwrap").hidden = !(UPA && DB && p && p.k==="c");
   if(!home){
     const cr=['<a href="#">'+t("inicio")+'</a>'];
-    p.n.forEach((x,i)=>{ const sp={k:p.k,n:p.n.slice(0,i+1)}; cr.push(i===p.n.length-1?`<span>${dn(x)}</span>`:`<a href="#${route(sp)}">${dn(x)}</a>`); });
+    p.n.forEach((x,i)=>{ const sp={k:p.k,n:p.n.slice(0,i+1)}; cr.push(i===p.n.length-1?`<span>${folderName(sp)}</span>`:`<a href="#${route(sp)}">${folderName(sp)}</a>`); });
     $("crumb").innerHTML=cr.join(" › ");
-    $("ftitle").textContent=dn(p.n[p.n.length-1]);
+    $("ftitle").textContent=folderName(p);
     $("fdesc").textContent=descOf(p);
     renderFolderCredit();
   }
@@ -473,21 +482,37 @@ function render(){
   $("cards").innerHTML = ks.map(x=>card(x,home&&!!qn)).join("");
   $("redes").hidden = !home;
   if(home) renderRedes();
-  document.querySelectorAll("#cards .cat").forEach(b=>b.onclick=()=>{ location.hash=b.dataset.r; });
+  document.querySelectorAll("#cards .cat").forEach(b=>b.onclick=async e=>{
+    const edit=e.target.closest("[data-rename-folder]");
+    if(edit){ e.stopPropagation(); const key=edit.dataset.renameFolder; const folder=allPaths(null).find(x=>route(x)===key); if(!folder) return;
+      const nome=(prompt("Novo nome do álbum/pasta:",folderName(folder))||"").trim().slice(0,60); if(!nome||nome===folderName(folder)) return;
+      if(!slug(nome)||/[\/<>&"]/.test(nome)){alert('Use um nome válido, sem / < > " &');return;}
+      try{ await DB.collection("pastas").doc(key).set({nome},{merge:true}); PMETA[key]={...(PMETA[key]||{}),nome}; render(); }
+      catch(err){alert("Não foi possível renomear: "+(err.message||err));}
+      return;
+    }
+    location.hash=b.dataset.r;
+  });
   const q=norm(state.q.trim()), filtering=!!q||state.onlyFav;
   let list = home ? FOTOS : (filtering ? inside(p) : inside(p).filter(f=>lv(f,p.k).length===p.n.length));
-  list = list.filter(f=>(!q||norm(lv(f,f.album?"a":"c").join(" ")+" "+f.titulo).includes(q))&&(!state.onlyFav||favs.has(String(f.id))));
+  list = list.filter(f=>(!q||norm(lv(f,f.album?"a":"c").join(" ")+" "+photoTitle(f)).includes(q))&&(!state.onlyFav||favs.has(String(f.id))));
   if(home && !filtering) list=[];
   state.list=list;
   $("photoshead").textContent = t(filtering?"resultados":"fotos_h");
   $("phwrap").hidden = !(list.length>0||filtering);
   $("none").hidden = !(ks.length===0 && list.length===0 && !filtering && !home);
   $("grid").innerHTML = list.map((f,i)=>
-    `<div class="ph" data-i="${i}"><img loading="lazy" src="${imgSrc(f)}" alt="${f.titulo}"><span class="wm"></span><button class="heart ${favs.has(String(f.id))?"on":""}" data-id="${f.id}" aria-label="Favoritar">♥</button><div class="cap">${f.titulo}</div></div>`
+    `<div class="ph" data-i="${i}"><img loading="lazy" src="${imgSrc(f)}" alt="${photoTitle(f)}"><span class="wm"></span>${UPA&&DB?`<button class="rename-item" type="button" data-rename-photo="${i}" title="Renomear foto">✎</button>`:""}<button class="heart ${favs.has(String(f.id))?"on":""}" data-id="${f.id}" aria-label="Favoritar">♥</button><div class="cap">${photoTitle(f)}</div></div>`
   ).join("");
   $("empty").hidden = list.length>0;
   $("favBtn").classList.toggle("on", state.onlyFav);
-  document.querySelectorAll(".ph").forEach(el=>el.onclick=e=>{
+  document.querySelectorAll(".ph").forEach(el=>el.onclick=async e=>{
+    if(e.target.closest("[data-rename-photo]")){
+      e.stopPropagation(); const f=state.list[+e.target.closest("[data-rename-photo]").dataset.renamePhoto];
+      const nome=(prompt("Novo nome da foto:",photoTitle(f))||"").trim().slice(0,160); if(!nome||nome===photoTitle(f)) return;
+      try{ if(f.up) await DB.collection("fotos").doc(f.docId).update({titulo:nome}); else await DB.collection("meta").doc(pidOf(f)).set({titulo:nome},{merge:true}); META[pidOf(f)]={...(META[pidOf(f)]||{}),titulo:nome}; f.titulo=nome; render(); if($("lb").classList.contains("open")) openLb(cur); }catch(err){alert("Não foi possível renomear: "+(err.message||err));}
+      return;
+    }
     if(e.target.classList.contains("heart")){
       const id=e.target.dataset.id;
       favs.has(id)?favs.delete(id):favs.add(id);
@@ -503,15 +528,15 @@ function openLb(i){
   cur=(i+state.list.length)%state.list.length;
   const f=state.list[cur];
   const trail=(f.album?[f.album,f.sub]:[f.cat,f.subcat,f.subsub,f.sub4,f.sub5]).filter(Boolean).map(dn).join(" › ");
-  $("lbimg").src=imgSrc(f); $("lbimg").alt=f.titulo;
-  $("lbcap").innerHTML=`${f.titulo}<br><small>${trail} · ${f.data.split("-").reverse().join("/")}</small>`;
+  $("lbimg").src=imgSrc(f); $("lbimg").alt=photoTitle(f);
+  $("lbcap").innerHTML=`${photoTitle(f)}<br><small>${trail} · ${f.data.split("-").reverse().join("/")}</small>`;
   $("lbdel").hidden=!(UPA&&DB); $("lbdel").dataset.sure="0"; $("lbdel").textContent=t("excluir");
   showMeta(f);
   $("lb").classList.add("open");
   const th=$("thumbs");
   th.replaceChildren(...state.list.map((x,n)=>{
     const im=document.createElement("img");
-    im.loading="lazy"; im.src=imgSrc(x); im.alt=x.titulo;
+    im.loading="lazy"; im.src=imgSrc(x); im.alt=photoTitle(x);
     if(n===cur) im.className="on";
     im.onclick=()=>openLb(n);
     return im;
@@ -567,7 +592,7 @@ $("edsave").onclick=async()=>{
 };
 $("fcsave").onclick=async()=>{
   const p=state.path; if(!p||!DB) return;
-  try{ await DB.collection("pastas").doc(route(p)).set({credito:$("fcin").value.trim()}); }catch(e){}
+  try{ await DB.collection("pastas").doc(route(p)).set({credito:$("fcin").value.trim()},{merge:true}); }catch(e){}
 };
 // ===== PROTEÇÃO DAS IMAGENS (teste) =====
 const PROTECAO={menu:true,marca:false};
@@ -582,7 +607,7 @@ function rebuild(r){
   FOTOS.forEach(f=>{
     const L=lv(f,f.album?"a":"c"), k=L.join("/");
     cnt[k]=(cnt[k]||0)+1;
-    f.titulo=dn(L[L.length-1]||"Foto")+" "+cnt[k];
+    f.titulo=(META[pidOf(f)]&&META[pidOf(f)].titulo)||dn(L[L.length-1]||"Foto")+" "+cnt[k];
   });
   if(r) render();
 }
@@ -636,7 +661,7 @@ $("lbdel").onclick=async()=>{
       },()=>{});
       DB.collection("albuns").onSnapshot(snap=>{ ALBUNS=snap.docs.map(d=>({id:d.id, ...d.data()})); applyRoute(false); render(); },()=>{});
       DB.collection("ocultas").onSnapshot(snap=>{ OCULT=new Set(snap.docs.map(d=>d.id)); rebuild(true); },()=>{});
-      DB.collection("meta").onSnapshot(snap=>{ META={}; snap.docs.forEach(d=>{ META[d.id]=d.data()||{}; }); const f=state.list&&state.list[cur]; if($("lb").classList.contains("open")&&f) showMeta(f); },()=>{});
+      DB.collection("meta").onSnapshot(snap=>{ META={}; snap.docs.forEach(d=>{ META[d.id]=d.data()||{}; }); rebuild(true); const f=state.list&&state.list[cur]; if($("lb").classList.contains("open")&&f) showMeta(f); },()=>{});
       DB.collection("pastas").onSnapshot(snap=>{ PMETA={}; snap.docs.forEach(d=>{ PMETA[d.id]=d.data()||{}; }); renderFolderCredit(); const f=state.list&&state.list[cur]; if($("lb").classList.contains("open")&&f) showMeta(f); },()=>{});
     }catch(e){}
   }
