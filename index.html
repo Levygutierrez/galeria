@@ -106,6 +106,7 @@ body.lock img{pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:n
 body.nowm .wm{display:none}
 .fc{text-align:center;font:.8rem system-ui,sans-serif;color:var(--muted);padding:0 16px;margin:20px 0 0}
 .fc a{color:var(--acc)}
+#adminlink[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -118,6 +119,7 @@ body.nowm .wm{display:none}
     <div class="umenu" id="umenu" role="menu" aria-labelledby="userbtn" hidden>
       <div class="umeta" role="presentation"><strong id="umname"></strong><span id="umemail"></span></div>
       <a role="menuitem" href="conta.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-i="minhaConta">Minha conta</span></a>
+      <a role="menuitem" href="aprovar.html" id="adminlink" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Aprovar contas</span></a>
       <button role="menuitem" type="button" id="logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="sair">Sair</span></button>
     </div>
   </div>
@@ -601,7 +603,12 @@ $("lbdel").onclick=async()=>{
 <script src="social.js"></script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const auth = createClient('https://zecoclyihrlqgkmawwrp.supabase.co', 'sb_publishable_ODipoW4pcTPDCIgejxgvSA_6WyluHw5').auth;
+const client = createClient('https://zecoclyihrlqgkmawwrp.supabase.co', 'sb_publishable_ODipoW4pcTPDCIgejxgvSA_6WyluHw5');
+const auth = client.auth;
+const adminLink = document.getElementById('adminlink');
+auth.getSession().then(async ({data:{session}}) => {
+  if (session) adminLink.hidden = (await client.rpc('is_admin')).data !== true;
+});
 const loginBtn = document.querySelector('.loginbtn'), chip = document.getElementById('userchip');
 function showUser(user){
   const name = user && ((user.user_metadata && user.user_metadata.username) || (user.email || '').split('@')[0]);
@@ -614,7 +621,7 @@ function showUser(user){
   } else closeMenu(false);
 }
 const userBtn = document.getElementById('userbtn'), menu = document.getElementById('umenu');
-const items = () => [...menu.querySelectorAll('[role="menuitem"]')];
+const items = () => [...menu.querySelectorAll('[role="menuitem"]:not([hidden])')];
 function openMenu(){ menu.hidden = false; userBtn.setAttribute('aria-expanded','true'); items()[0].focus(); }
 function closeMenu(refocus = true){
   if(menu.hidden) return;
