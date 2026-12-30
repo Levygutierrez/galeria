@@ -125,6 +125,9 @@ body.nowm .wm{display:none}
 .cat{position:relative}
 .cat .rename-item{top:6px;left:6px}
 .ph .rename-item{top:6px;left:6px}
+.ph .bulkcheck{position:absolute;top:7px;right:7px;z-index:3;width:22px;height:22px;accent-color:var(--accent,#18b8c8);cursor:pointer;filter:drop-shadow(0 1px 2px #000)}
+#bulkbar[hidden]{display:none!important}
+#bulkbar button,#bulkbar select{min-height:36px}
 
 </style>
 </head>
@@ -171,6 +174,13 @@ body.nowm .wm{display:none}
       <input type="search" id="q" placeholder="Buscar por título…">
       <button class="btn" id="favBtn" data-i="fav">♥ Favoritas</button>
       <button class="btn" id="allBtn" data-i="limpar">Limpar</button>
+    </div>
+    <div id="bulkbar" hidden style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-family:system-ui,sans-serif">
+      <label style="display:flex;align-items:center;gap:7px"><input type="checkbox" id="selectall"> <span>Selecionar tudo</span></label>
+      <span id="selectedcount" style="color:var(--muted);font-size:.88rem">0 selecionadas</span>
+      <button class="btn" type="button" id="bulkdelete">Excluir selecionadas</button>
+      <select id="movetarget" aria-label="Álbum de destino" style="max-width:230px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit"><option value="">Mover para álbum…</option></select>
+      <button class="btn" type="button" id="bulkmove">Mover selecionadas</button>
     </div>
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty" data-i="vazio" hidden>Nenhuma foto encontrada.</div>
@@ -392,10 +402,11 @@ let UPS=[], OCULT=new Set(["18"]), META={}, PMETA={};
 let UPA=null, DB=null, ASSET_URL=null;
 // (redes sociais abaixo)
 let state = {path:null, q:"", onlyFav:false, list:[]};
+let selectedPhotos = new Set();
 const slug = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const norm = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 let ALBUNS=[];
-const lv = (f,k) => (k==="c"?[f.cat,f.subcat,f.subsub,f.sub4,f.sub5]:[f.album,f.sub]).filter(Boolean);
+const lv = (f,k) => { const moved=META[String(f.id)]&&META[String(f.id)].movePath; if(moved&&moved.k===k&&Array.isArray(moved.n)) return moved.n.filter(Boolean); return (k==="c"?[f.cat,f.subcat,f.subsub,f.sub4,f.sub5]:[f.album,f.sub]).filter(Boolean); };
 const inside = p => FOTOS.filter(f=>{const L=lv(f,p.k);return p.n.every((x,i)=>L[i]===x);});
 function kids(p){
   if(!p){
@@ -501,12 +512,20 @@ function render(){
   $("photoshead").textContent = t(filtering?"resultados":"fotos_h");
   $("phwrap").hidden = !(list.length>0||filtering);
   $("none").hidden = !(ks.length===0 && list.length===0 && !filtering && !home);
+  $("bulkbar").hidden = !(UPA&&DB&&list.length>0&&!home);
+  if(UPA&&DB&&!home){
+    const target=$("movetarget"), previous=target.value;
+    target.innerHTML='<option value="">Mover para álbum…</option>'+allPaths(null).filter(x=>x.k==="c").map(x=>`<option value="${route(x)}">${x.n.map(dn).join(" › ")}</option>`).join("");
+    if([...target.options].some(o=>o.value===previous)) target.value=previous;
+  }
   $("grid").innerHTML = list.map((f,i)=>
-    `<div class="ph" data-i="${i}"><img loading="lazy" src="${imgSrc(f)}" alt="${photoTitle(f)}"><span class="wm"></span>${UPA&&DB?`<button class="rename-item" type="button" data-rename-photo="${i}" title="Renomear foto">✎</button>`:""}<button class="heart ${favs.has(String(f.id))?"on":""}" data-id="${f.id}" aria-label="Favoritar">♥</button><div class="cap">${photoTitle(f)}</div></div>`
+    `<div class="ph" data-i="${i}"><img loading="lazy" src="${imgSrc(f)}" alt="${photoTitle(f)}"><span class="wm"></span>${UPA&&DB?`<input class="bulkcheck" type="checkbox" data-select-photo="${i}" aria-label="Selecionar foto" ${selectedPhotos.has(String(f.id))?"checked":""}><button class="rename-item" type="button" data-rename-photo="${i}" title="Renomear foto">✎</button>`:""}<button class="heart ${favs.has(String(f.id))?"on":""}" data-id="${f.id}" aria-label="Favoritar">♥</button><div class="cap">${photoTitle(f)}</div></div>`
   ).join("");
+  updateBulkUI();
   $("empty").hidden = list.length>0;
   $("favBtn").classList.toggle("on", state.onlyFav);
   document.querySelectorAll(".ph").forEach(el=>el.onclick=async e=>{
+    if(e.target.closest("[data-select-photo]")){ e.stopPropagation(); const f=state.list[+e.target.closest("[data-select-photo]").dataset.selectPhoto]; const id=String(f.id); e.target.checked?selectedPhotos.add(id):selectedPhotos.delete(id); updateBulkUI(); return; }
     if(e.target.closest("[data-rename-photo]")){
       e.stopPropagation(); const f=state.list[+e.target.closest("[data-rename-photo]").dataset.renamePhoto];
       const nome=(prompt("Novo nome da foto:",photoTitle(f))||"").trim().slice(0,160); if(!nome||nome===photoTitle(f)) return;
@@ -523,6 +542,43 @@ function render(){
     openLb(+el.dataset.i);
   });
 }
+function updateBulkUI(){
+  const visible=state.list||[], ids=visible.map(f=>String(f.id));
+  const count=ids.filter(id=>selectedPhotos.has(id)).length;
+  $("selectedcount").textContent=count+" selecionada(s)";
+  $("selectall").checked=ids.length>0&&count===ids.length;
+  $("selectall").indeterminate=count>0&&count<ids.length;
+  $("bulkdelete").disabled=count===0; $("bulkmove").disabled=count===0;
+}
+$("selectall").onchange=e=>{ (state.list||[]).forEach(f=>e.target.checked?selectedPhotos.add(String(f.id)):selectedPhotos.delete(String(f.id))); render(); };
+$("bulkdelete").onclick=async()=>{
+  const chosen=(state.list||[]).filter(f=>selectedPhotos.has(String(f.id)));
+  if(!chosen.length||!UPA||!DB) return;
+  if(!confirm(`Excluir ${chosen.length} foto(s) selecionada(s)? Esta ação não pode ser desfeita.`)) return;
+  let errors=[];
+  for(const f of chosen){
+    try{ if(f.up){ await DB.collection("fotos").doc(f.docId).delete(); if(f.asset) await UPA.delete(f.asset); } else { await DB.collection("ocultas").doc(String(f.id)).set({oculta:true}); } selectedPhotos.delete(String(f.id)); }
+    catch(err){ errors.push(photoTitle(f)+": "+(err.message||err)); }
+  }
+  render(); alert(errors.length?"Algumas fotos não puderam ser excluídas:\n"+errors.join("\n"):"Fotos excluídas com sucesso.");
+};
+$("bulkmove").onclick=async()=>{
+  const dest=allPaths(null).find(x=>route(x)===$("movetarget").value);
+  const chosen=(state.list||[]).filter(f=>selectedPhotos.has(String(f.id)));
+  if(!chosen.length||!dest||!UPA||!DB){ if(!dest) alert("Escolha o álbum de destino."); return; }
+  if(dest.k!=="c"){ alert("Escolha uma pasta dentro das categorias para mover as fotos."); return; }
+  if(!confirm(`Mover ${chosen.length} foto(s) para “${dest.n.map(dn).join(" › ")}”?`)) return;
+  let errors=[];
+  for(const f of chosen){
+    try{
+      const fields={cat:dest.n[0],subcat:dest.n[1]||null,subsub:dest.n[2]||null,sub4:dest.n[3]||null,sub5:dest.n[4]||null};
+      if(f.up) await DB.collection("fotos").doc(f.docId).update(fields);
+      else await DB.collection("meta").doc(pidOf(f)).set({movePath:{k:"c",n:dest.n}},{merge:true});
+      selectedPhotos.delete(String(f.id));
+    }catch(err){ errors.push(photoTitle(f)+": "+(err.message||err)); }
+  }
+  $("movetarget").value=""; render(); alert(errors.length?"Algumas fotos não puderam ser movidas:\n"+errors.join("\n"):"Fotos movidas com sucesso.");
+};
 let cur=0;
 function openLb(i){
   cur=(i+state.list.length)%state.list.length;
