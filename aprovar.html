@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aprovar contas</title>
+<script src="gate.js"></script>
+<style>
+body{background:#162231;color:#E6EFF1;font:16px system-ui,sans-serif;max-width:30rem;margin:0 auto;padding:2rem 1rem}
+div{background:#1F3145;border-radius:12px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
+button{background:#1FA2BF;color:#162231;border:0;border-radius:8px;padding:10px 16px;font-weight:700;margin-top:8px}
+a{color:#1FA2BF}
+</style></head><body>
+<h1>Contas</h1><p id="msg">Carregando...</p><section id="lista"></section><a href="index.html">← Galeria</a>
+<script type="module">
+const {createClient} = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+const sb = createClient('https://zecoclyihrlqgkmawwrp.supabase.co', 'sb_publishable_ODipoW4pcTPDCIgejxgvSA_6WyluHw5');
+const msg = document.getElementById('msg'), lista = document.getElementById('lista');
+async function load(){
+  const {data, error} = await sb.rpc('listar_contas');
+  if (error) { msg.textContent = error.message; return; }
+  msg.textContent = data.length ? '' : 'Nenhuma conta (ou você não é admin).';
+  lista.replaceChildren(...data.map(c => {
+    const d = document.createElement('div'), b = document.createElement('button');
+    d.append(`${c.username} · ${c.email} · ${c.approved ? 'aprovada' : 'PENDENTE'}`, document.createElement('br'), b);
+    b.textContent = c.approved ? 'Bloquear' : 'Aprovar';
+    b.onclick = async () => {
+      b.disabled = true;
+      const r = await sb.rpc('aprovar_conta', {conta:c.id, sim:!c.approved});
+      r.error ? msg.textContent = r.error.message : load();
+    };
+    return d;
+  }));
+}
+load();
+</script></body></html>
