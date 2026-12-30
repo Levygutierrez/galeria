@@ -22,6 +22,41 @@
   const note = el('p');
   form.append(input, send);
   box.append(like, list, form, note);
+  const credit = el('p');
+  const cform = el('form');
+  const cin = el('input', {maxLength:120, required:true});
+  cin.style.cssText = input.style.cssText;
+  const csend = el('button', {className:'btn'});
+  const cnote = el('p');
+  cform.append(cin, csend);
+  box.prepend(credit, cform, cnote);
+  const C = {
+    es:['Soy el autor: tu nombre o crédito','Enviar crédito','Enviado. Espera la aprobación del administrador.'],
+    pt:['Sou o autor: seu nome ou crédito','Enviar crédito','Enviado. Aguarde a aprovação do admin.'],
+    en:['I am the author: your name or credit','Send credit','Sent. Waiting for admin approval.'],
+    it:['Sono l’autore: nome o credito','Invia credito','Inviato. In attesa di approvazione.']
+  };
+  const c = i => (C[localStorage.getItem('lang')] || C.es)[i];
+  async function loadCredit() {
+    const id = foto;
+    const {data, error} = await sb.from('creditos').select('texto,aprovado,user_id').eq('foto', id);
+    if (id !== foto || error) return;
+    credit.textContent = data.filter(x => x.aprovado).map(x => '© ' + x.texto).join(' · ');
+    const pending = !!user && data.some(x => !x.aprovado && x.user_id === user.id);
+    cform.hidden = !user || pending;
+    cnote.textContent = pending ? c(2) : '';
+  }
+  cform.onsubmit = async e => {
+    e.preventDefault();
+    const texto = cin.value.trim();
+    if (!texto) return;
+    csend.disabled = true;
+    const titulo = document.getElementById('lbcap').innerText.replace(/\n/g, ' · ').slice(0, 200);
+    const {error} = await sb.from('creditos').insert({foto, titulo, texto});
+    csend.disabled = false;
+    if (error) return fail(error);
+    cin.value = ''; loadCredit();
+  };
   const lb = document.getElementById('lb');
   lb.append(box);
   box.addEventListener('keydown', e => { if (e.key !== 'Escape') e.stopPropagation(); });
@@ -69,7 +104,9 @@
     like.disabled = !user;
     send.textContent = t(0); input.placeholder = t(1);
     note.textContent = user ? '' : t(3);
-    load();
+    cin.value = ''; cin.placeholder = c(0); csend.textContent = c(1);
+    credit.textContent = ''; cnote.textContent = ''; cform.hidden = true;
+    load(); loadCredit();
   }
 
   like.onclick = async () => {

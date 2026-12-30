@@ -9,7 +9,7 @@ div{background:#1F3145;border-radius:12px;padding:12px;margin:8px 0;overflow-wra
 button{background:#1FA2BF;color:#162231;border:0;border-radius:8px;padding:10px 16px;font-weight:700;margin-top:8px}
 a{color:#1FA2BF}
 </style></head><body>
-<h1>Contas</h1><p id="msg">Carregando...</p><section id="lista"></section><a href="index.html">← Galeria</a>
+<h1>Contas</h1><p id="msg">Carregando...</p><section id="lista"></section><h2>Créditos pendentes</h2><section id="creditos"></section><a href="index.html">← Galeria</a>
 <script type="module">
 const {createClient} = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
 const sb = createClient('https://zecoclyihrlqgkmawwrp.supabase.co', 'sb_publishable_ODipoW4pcTPDCIgejxgvSA_6WyluHw5');
@@ -31,4 +31,28 @@ async function load(){
   }));
 }
 load();
+
+const cred = document.getElementById('creditos');
+async function loadCred(){
+  if ((await sb.rpc('is_admin')).data !== true) return;
+  const {data, error} = await sb.from('creditos').select('id,texto,titulo,profiles(username)').eq('aprovado', false).order('id');
+  if (error) { cred.textContent = error.message; return; }
+  cred.replaceChildren(...data.map(x => {
+    const d = document.createElement('div');
+    d.append(`${x.profiles?.username || 'fan'} pede o crédito “${x.texto}” em: ${x.titulo}`, document.createElement('br'));
+    for (const [nome, sim] of [['Aprovar', true], ['Recusar', false]]) {
+      const b = document.createElement('button');
+      b.textContent = nome; b.style.marginRight = '8px';
+      b.onclick = async () => {
+        const q = sim ? sb.from('creditos').update({aprovado:true}) : sb.from('creditos').delete();
+        const r = await q.eq('id', x.id);
+        r.error ? cred.textContent = r.error.message : loadCred();
+      };
+      d.append(b);
+    }
+    return d;
+  }));
+  if (!data.length) cred.textContent = 'Nenhum.';
+}
+loadCred();
 </script></body></html>

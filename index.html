@@ -107,6 +107,15 @@ body.nowm .wm{display:none}
 .fc{text-align:center;font:.8rem system-ui,sans-serif;color:var(--muted);padding:0 16px;margin:20px 0 0}
 .fc a{color:var(--acc)}
 #adminlink[hidden]{display:none}
+#fcedit,#upsrc{display:none!important}
+#tools2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#tools2 .btn{font-size:.8rem;padding:6px 10px}
+#tools2 #albwrap,#tools2 #upwrap{margin:6px 0!important}
+#lb{justify-content:safe center}
+#lb>*{flex-shrink:0}
+#thumbs{position:relative;display:flex;gap:8px;overflow-x:auto;max-width:100%;margin-top:12px;padding:8px;background:rgba(255,255,255,.08);border-radius:8px}
+#lb #thumbs img{height:72px;width:72px;object-fit:cover;border:3px solid #fff;border-radius:2px;cursor:pointer;flex:none;opacity:.65}
+#lb #thumbs img.on{opacity:1;border-color:var(--acc)}
 </style>
 </head>
 <body>
@@ -137,9 +146,10 @@ body.nowm .wm{display:none}
     <p id="fdesc" style="margin:0 0 4px;color:var(--muted);font-family:system-ui,sans-serif;font-size:.95rem"></p>
     <p id="fcred" style="margin:0 0 4px;color:var(--muted);font-family:system-ui,sans-serif;font-size:.85rem"></p>
     <div id="fcedit" hidden style="margin:6px 0;font-family:system-ui,sans-serif"><input id="fcin" maxlength="120" style="width:min(360px,100%);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit"> <button class="btn" id="fcsave" data-i="salvar">Salvar</button></div>
-    <div id="upwrap" hidden style="margin:10px 0 4px;font-family:system-ui,sans-serif"><input id="upsrc" maxlength="120" style="display:block;margin-bottom:8px;width:min(360px,100%);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit"><label class="btn" style="cursor:pointer;display:inline-block">＋ <span data-i="enviar">Enviar fotos para esta pasta</span><input type="file" id="upfile" accept="image/*" multiple hidden></label> <span id="upmsg" style="color:var(--muted);font-size:.85rem;margin-left:8px"></span></div>
+    <div id="tools2"><div id="upwrap" hidden style="margin:10px 0 4px;font-family:system-ui,sans-serif"><input id="upsrc" maxlength="120" style="display:block;margin-bottom:8px;width:min(360px,100%);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit"><label class="btn" style="cursor:pointer;display:inline-block">＋ <span data-i="enviar">Enviar fotos para esta pasta</span><input type="file" id="upfile" accept="image/*" multiple hidden></label> <span id="upmsg" style="color:var(--muted);font-size:.85rem;margin-left:8px"></span></div>
   </div>
   <div id="albwrap" hidden style="margin:10px 0"><button class="btn" type="button" id="albnew">+ Criar álbum</button> <button class="btn" type="button" id="albdel" hidden>Excluir álbum</button></div>
+  </div>
   <div id="cardswrap">
     <h2 id="cardsh">Categorias</h2>
     <div class="cats" id="cards"></div>
@@ -165,6 +175,7 @@ body.nowm .wm{display:none}
   <button class="nb" id="prev" aria-label="Anterior">‹</button>
   <div id="lbbox"><img id="lbimg" alt=""><span class="wm"></span></div>
   <button class="nb" id="next" aria-label="Próxima">›</button>
+  <div id="thumbs"></div>
   <p id="lbcap"></p><p id="lbdesc" hidden style="max-width:520px;font-size:.9rem"></p><p id="lbcred" hidden style="font-size:.8rem;opacity:.85"></p>
   <button class="btn" id="lbedit" data-i="editar" hidden style="margin-top:10px">Editar descrição e crédito</button>
   <div id="edform" hidden style="width:min(520px,100%);margin-top:8px;font-family:system-ui,sans-serif">
@@ -493,6 +504,16 @@ function openLb(i){
   $("lbdel").hidden=!(UPA&&DB); $("lbdel").dataset.sure="0"; $("lbdel").textContent=t("excluir");
   showMeta(f);
   $("lb").classList.add("open");
+  const th=$("thumbs");
+  th.replaceChildren(...state.list.map((x,n)=>{
+    const im=document.createElement("img");
+    im.loading="lazy"; im.src=imgSrc(x); im.alt=x.titulo;
+    if(n===cur) im.className="on";
+    im.onclick=()=>openLb(n);
+    return im;
+  }));
+  const on=th.children[cur];
+  th.scrollLeft=on.offsetLeft-(th.clientWidth-on.clientWidth)/2;
 }
 $("close").onclick=()=>$("lb").classList.remove("open");
 $("prev").onclick=()=>openLb(cur-1);
