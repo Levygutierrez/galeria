@@ -66,10 +66,14 @@ h2{font-size:1.2rem;margin:32px 0 12px;border-bottom:0;padding-bottom:6px}
 .cat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0;cursor:pointer;text-align:left;overflow:hidden;font:inherit;color:inherit}
 .cat{position:relative;aspect-ratio:2/3;min-height:0}
 .cat img{width:100%;height:100%;aspect-ratio:2/3;object-fit:cover;object-position:var(--cover-x,50%) var(--cover-y,50%);display:block}
-.cat .cat-info{position:absolute;left:0;right:0;top:0;padding:24px 10px 18px;background:linear-gradient(to bottom,rgba(12,25,39,.94),rgba(22,34,49,.72) 68%,transparent);font-family:system-ui,sans-serif;font-size:.78rem;color:#fff;text-shadow:0 1px 2px #000}
+.cat .cat-info{position:absolute;left:0;right:0;bottom:0;padding:32px 10px 12px;background:linear-gradient(to top,rgba(12,25,39,.94),rgba(22,34,49,.72) 68%,transparent);font-family:system-ui,sans-serif;font-size:.78rem;color:#fff;text-shadow:0 1px 2px #000}
 .cat b{display:block;font-size:.95rem;color:#fff}
 .cat em{display:block;font-style:normal;font-size:.76rem;color:#e0e8ed;margin:4px 0;line-height:1.35}
 .cat .count{display:block;color:#c8d6df;font-size:.72rem;margin-top:5px}
+.cat.adj img{transform:scale(1.2);transform-origin:var(--cover-x,50%) var(--cover-y,50%)}
+.cat{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.cat.drag{outline:3px solid var(--acc);cursor:grabbing}
+.cat.drag .cat-info{opacity:.25}
 .cat.on{outline:2px solid var(--acc)}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;font-family:system-ui,sans-serif}
 input[type=search]{flex:1;min-width:180px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:1rem}
@@ -80,7 +84,7 @@ input[type=search]{flex:1;min-width:180px;padding:10px 12px;border-radius:8px;bo
 @media(min-width:700px){.grid{columns:4}}
 .ph{break-inside:avoid;margin-bottom:10px;position:relative;border-radius:8px;overflow:hidden;background:var(--card);cursor:pointer}
 .ph img{width:100%;display:block}
-.ph .cap{position:absolute;left:0;right:0;top:0;padding:20px 8px 16px;background:linear-gradient(to bottom,rgba(12,25,39,.94),rgba(22,34,49,.68) 70%,transparent);color:#fff;font:.75rem system-ui,sans-serif;text-shadow:0 1px 2px #000}.ph .cap strong{display:block;font-size:.82rem}.ph .cap small{display:block;margin-top:3px;color:#e0e8ed;font-size:.7rem;line-height:1.3}
+.ph .cap{position:absolute;left:0;right:0;bottom:0;padding:28px 8px 10px;background:linear-gradient(to top,rgba(12,25,39,.94),rgba(22,34,49,.68) 70%,transparent);color:#fff;font:.75rem system-ui,sans-serif;text-shadow:0 1px 2px #000}.ph .cap strong{display:block;font-size:.82rem}.ph .cap small{display:block;margin-top:3px;color:#e0e8ed;font-size:.7rem;line-height:1.3}
 .heart{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.45);color:#fff;border:0;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:1rem}
 .heart.on{color:#1FA2BF}
 .empty{color:var(--muted);font-family:system-ui,sans-serif;padding:20px 0}
@@ -129,7 +133,7 @@ body.nowm .wm{display:none}
 .ib{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
 #tools2 .ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #tools2 [hidden]{display:none!important}
-#tools2{width:100%;padding:2px 0 12px;border-bottom:3px solid var(--acc);margin:8px 0 18px;}
+#tools2{width:100%;padding:2px 0 12px;margin:8px 0 18px;}
 #tools2 #upwrap,#tools2 #albwrap{display:flex;align-items:center;gap:8px}
 .rename-item{position:absolute;left:6px;top:6px;z-index:2;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--fg);font: .75rem system-ui,sans-serif;cursor:pointer}
 .cat{position:relative}
@@ -167,14 +171,14 @@ body.selection-mode .ph{outline:2px solid var(--acc);outline-offset:2px}
     <p data-i="boasvindas">Bem-vindo à galeria de fotos dedicada ao ator William Levy: eventos, bastidores, photoshoots, projetos e muito mais. Use a busca, marque suas favoritas e toque em qualquer imagem para ampliar.</p>
   
     <div id="redes"></div>
-    <input type="search" id="hq" placeholder="Buscar fotos e pastas…" style="display:block;width:min(420px,100%);margin:18px auto 0">
+    <input type="search" id="hq" placeholder="Buscar fotos e álbuns…" style="display:block;width:min(420px,100%);margin:18px auto 0">
   </section>
   <div id="head" hidden><div class="crumb" id="crumb"></div><h1 class="ftitle" id="ftitle"></h1>
     <p id="fdesc" style="margin:0 0 4px;color:var(--muted);font-family:system-ui,sans-serif;font-size:.95rem"></p>
     <p id="fcred" style="margin:0 0 4px;color:var(--muted);font-family:system-ui,sans-serif;font-size:.85rem"></p>
     <div id="fcedit" hidden style="margin:6px 0;font-family:system-ui,sans-serif"><input id="fcin" maxlength="120" style="width:min(360px,100%);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit"> <button class="btn" id="fcsave" data-i="salvar">Salvar</button></div>
     </div>
-  <div id="tools2"><div id="upwrap" hidden style="margin:10px 0 4px;font-family:system-ui,sans-serif"><input id="upsrc" maxlength="120" style="display:block;margin-bottom:8px;width:min(360px,100%);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit"><label class="btn ib" title="Enviar fotos" aria-label="Enviar fotos"><span aria-hidden="true">+</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01" /></svg><span data-i="enviar" hidden>Enviar fotos para esta pasta</span><input type="file" id="upfile" accept="image/*" multiple hidden></label> <span id="upmsg" style="color:var(--muted);font-size:.85rem;margin-left:8px"></span></div>
+  <div id="tools2"><div id="upwrap" hidden style="margin:10px 0 4px;font-family:system-ui,sans-serif"><input id="upsrc" maxlength="120" style="display:block;margin-bottom:8px;width:min(360px,100%);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit"><label class="btn ib" title="Enviar fotos" aria-label="Enviar fotos"><span aria-hidden="true">+</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01" /></svg><span data-i="enviar" hidden>Enviar fotos para este álbum</span><input type="file" id="upfile" accept="image/*" multiple hidden></label> <span id="upmsg" style="color:var(--muted);font-size:.85rem;margin-left:8px"></span></div>
   <div id="albwrap" hidden style="margin:10px 0"><button class="btn ib" type="button" id="albnew" title="Criar álbum" aria-label="Criar álbum"><span aria-hidden="true">+</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg></button> <button class="btn" type="button" id="albdel" hidden>Excluir álbum</button></div>
   </div>
   <div id="cardswrap">
@@ -199,7 +203,7 @@ body.selection-mode .ph{outline:2px solid var(--acc);outline-offset:2px}
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty" data-i="vazio" hidden>Nenhuma foto encontrada.</div>
   </div>
-  <div class="empty" id="none" data-i="semfotos" hidden>Esta pasta ainda não tem fotos.</div>
+  <div class="empty" id="none" data-i="semfotos" hidden>Este álbum ainda não tem fotos.</div>
 </main>
 <p id="fcontato" class="fc"></p>
 <footer data-i="rodape">Galeria de fãs, sem fins lucrativos. Não somos donos das imagens publicadas, a não ser que seja declarado o contrário; caso queira alguma removida, entre em contato para que seja retirada prontamente.</footer>
@@ -275,18 +279,18 @@ const D={
  sair:["Sair","Sign out","Cerrar sesión","Esci"],
  minhaConta:["Minha conta","My account","Mi cuenta","Il mio account"],
  boasvindas:["Bem-vindo à galeria de fotos dedicada ao ator William Levy: eventos, bastidores, photoshoots, projetos e muito mais. Use a busca, marque suas favoritas e toque em qualquer imagem para ampliar.","Welcome to the photo gallery dedicated to actor William Levy: events, behind the scenes, photoshoots, projects and more. Use the search, mark your favorites and tap any image to enlarge it.","Bienvenido a la galería de fotos dedicada al actor William Levy: eventos, entre bastidores, sesiones de fotos, proyectos y mucho más. Usa el buscador, marca tus favoritas y toca cualquier imagen para ampliarla.","Benvenuto nella galleria fotografica dedicata all'attore William Levy: eventi, dietro le quinte, servizi fotografici, progetti e molto altro. Usa la ricerca, segna i tuoi preferiti e tocca un'immagine per ingrandirla."],
- ph_hq:["Buscar fotos e pastas…","Search photos and folders…","Buscar fotos y carpetas…","Cerca foto e cartelle…"],
+ ph_hq:["Buscar fotos e álbuns…","Search photos and albums…","Buscar fotos y álbumes…","Cerca foto e album…"],
  ph_q:["Buscar por título…","Search by title…","Buscar por título…","Cerca per titolo…"],
  fav:["♥ Favoritas","♥ Favorites","♥ Favoritas","♥ Preferite"],
  limpar:["Limpar","Clear","Limpiar","Cancella"],
- enviar:["Enviar fotos para esta pasta","Upload photos to this folder","Subir fotos a esta carpeta","Carica foto in questa cartella"],
+ enviar:["Enviar fotos para este álbum","Upload photos to this album","Subir fotos a este álbum","Carica foto in questo album"],
  categorias:["Categorias","Categories","Categorías","Categorie"],
  pastas:["Pastas","Folders","Carpetas","Cartelle"],
  fotos_h:["Fotos","Photos","Fotos","Foto"],
  resultados:["Resultados","Results","Resultados","Risultati"],
- encontradas:["Pastas encontradas","Folders found","Carpetas encontradas","Cartelle trovate"],
+ encontradas:["Álbuns encontrados","Albums found","Álbumes encontrados","Album trovati"],
  vazio:["Nenhuma foto encontrada.","No photos found.","No se encontraron fotos.","Nessuna foto trovata."],
- semfotos:["Esta pasta ainda não tem fotos.","This folder has no photos yet.","Esta carpeta aún no tiene fotos.","Questa cartella non ha ancora foto."],
+ semfotos:["Este álbum ainda não tem fotos.","This album has no photos yet.","Este álbum aún no tiene fotos.","Questo album non ha ancora foto."],
  foto:["foto","photo","foto","foto"],
  fotos:["fotos","photos","fotos","foto"],
  excluir:["Excluir foto","Delete photo","Eliminar foto","Elimina foto"],
@@ -326,7 +330,7 @@ const D={
  ph_desc:["Descrição da foto","Photo description","Descripción de la foto","Descrizione della foto"],
  ph_cred:["Crédito / direitos autorais (ex.: Foto: nome do fotógrafo)","Credit / copyright (e.g. Photo: photographer's name)","Crédito / derechos de autor (p. ej. Foto: nombre del fotógrafo)","Credito / diritti d'autore (es. Foto: nome del fotografo)"],
  ph_src:["Fonte ou crédito das fotos (opcional)","Photo source or credit (optional)","Fuente o crédito de las fotos (opcional)","Fonte o credito delle foto (opzionale)"],
- ph_fc:["Crédito padrão desta pasta (opcional)","Default credit for this folder (optional)","Crédito predeterminado de esta carpeta (opcional)","Credito predefinito di questa cartella (opzionale)"],
+ ph_fc:["Crédito padrão deste álbum (opcional)","Default credit for this album (optional)","Crédito predeterminado de este álbum (opcional)","Credito predefinito di questo album (opzionale)"],
  erro:["Não foi possível salvar.","Could not save.","No se pudo guardar.","Impossibile salvare."],
  bio_h:["Biografia","Biography","Biografía","Biografia"],
  wl_bio:["William Levy (William Gutiérrez Levy) nasceu em 29 de agosto de 1980, em Cojímar, Havana, Cuba, e foi para Miami ainda adolescente. Estudou atuação em Miami, Los Angeles e na Cidade do México. Ficou conhecido nas telenovelas, como Pasión, Sortilegio, Triunfo del amor e La Tempestad, e passou a atuar em filmes de Hollywood, como The Single Moms Club e Resident Evil: The Final Chapter. Nos últimos anos, também atua como produtor executivo de projetos como Montecristo, Camino a Arcadia, Bajo un volcán e Bajo un fuego, em parceria com a Secuoya Studios.","William Levy (William Gutiérrez Levy) was born on August 29, 1980, in Cojímar, Havana, Cuba, and moved to Miami as a teenager. He studied acting in Miami, Los Angeles and Mexico City. He became known through telenovelas such as Pasión, Sortilegio, Triunfo del amor and La Tempestad, and went on to Hollywood films such as The Single Moms Club and Resident Evil: The Final Chapter. In recent years he has also worked as an executive producer on projects such as Montecristo, Camino a Arcadia, Bajo un volcán and Bajo un fuego, in partnership with Secuoya Studios.","William Levy (William Gutiérrez Levy) nació el 29 de agosto de 1980 en Cojímar, La Habana, Cuba, y se mudó a Miami siendo adolescente. Estudió actuación en Miami, Los Ángeles y Ciudad de México. Se hizo conocido en telenovelas como Pasión, Sortilegio, Triunfo del amor y La Tempestad, y dio el salto a películas de Hollywood como The Single Moms Club y Resident Evil: The Final Chapter. En los últimos años también trabaja como productor ejecutivo en proyectos como Montecristo, Camino a Arcadia, Bajo un volcán y Bajo un fuego, junto a Secuoya Studios.","William Levy (William Gutiérrez Levy) è nato il 29 agosto 1980 a Cojímar, L'Avana, Cuba, e si è trasferito a Miami da adolescente. Ha studiato recitazione a Miami, Los Angeles e Città del Messico. È diventato noto con telenovelas come Pasión, Sortilegio, Triunfo del amor e La Tempestad, per poi approdare a film hollywoodiani come The Single Moms Club e Resident Evil: The Final Chapter. Negli ultimi anni lavora anche come produttore esecutivo in progetti come Montecristo, Camino a Arcadia, Bajo un volcán e Bajo un fuego, in collaborazione con Secuoya Studios."],
@@ -448,8 +452,8 @@ function card(p,sp){
   const cover=fs[0]||{id:last.length+3,w:400,h:600};
   const key=route(p), saved=(PMETA[key]&&PMETA[key].desc)||"";
   const desc=saved||(sp&&p.n.length>1)?(saved||(p.n.slice(0,-1).map(dn).join(" › "))):descOf(p);
-  const pos=(PMETA[key]&&PMETA[key].capaPos)||{x:50,y:50};
-  return `<button class="cat" data-r="${key}" style="--cover-x:${Number(pos.x)||50}%;--cover-y:${Number(pos.y)||50}%"><img src="${imgSrc(cover)}" alt=""><div class="cat-info"><b>${folderName(p)}</b>${desc?`<em>${desc}</em>`:""}<span class="count">${fs.length} ${t(fs.length===1?"foto":"fotos")}</span></div>${UPA&&DB?`<span class="rename-item" data-rename-folder="${key}" role="button" tabindex="0" title="Renomear álbum/pasta">✎</span><span class="folder-desc-option" data-folder-desc="${key}" role="button" tabindex="0" title="Editar descrição">☰</span><span class="cover-option" data-cover-folder="${key}" role="button" tabindex="0" title="Ajustar posição da capa">⌖</span>`:""}</button>`;
+  const salvo=PMETA[key]&&PMETA[key].capaPos, pos=salvo||{x:50,y:50};
+  return `<button class="cat${salvo?" adj":""}" data-r="${key}" style="--cover-x:${Number(pos.x??50)}%;--cover-y:${Number(pos.y??50)}%"><img src="${imgSrc(cover)}" alt=""><div class="cat-info"><b>${folderName(p)}</b>${desc?`<em>${desc}</em>`:""}<span class="count">${fs.length} ${t(fs.length===1?"foto":"fotos")}</span></div>${UPA&&DB?`<span class="rename-item" data-rename-folder="${key}" role="button" tabindex="0" title="Renomear álbum">✎</span><span class="folder-desc-option" data-folder-desc="${key}" role="button" tabindex="0" title="Editar descrição">☰</span>`:""}</button>`;
 }
 // ===== REDES SOCIAIS =====
 const ICON={
@@ -500,13 +504,13 @@ function render(){
     const nome=(prompt("Nome do novo álbum:")||"").trim().slice(0,60);
     if(!nome) return;
     if(!slug(nome) || /[\/<>"&]/.test(nome)){ alert('Use letras ou números, sem / < > " &'); return; }
-    if(kids(p).some(c=>slug(c.n[c.n.length-1])===slug(nome))){ alert("Já existe uma pasta com esse nome."); return; }
+    if(kids(p).some(c=>slug(c.n[c.n.length-1])===slug(nome))){ alert("Já existe um álbum com esse nome."); return; }
     try{ await DB.collection("albuns").add({pai:p?p.n:[], nome}); }catch(e){ alert(e.message); }
   };
   const qn=norm(state.q.trim());
   let ks=kids(p);
   if(home&&qn) ks=allPaths(null).filter(x=>{const l=x.n[x.n.length-1]; return norm(l).includes(qn)||norm(dn(l)).includes(qn);});
-  $("cardsh").textContent = t(home?(qn?"encontradas":"categorias"):"pastas");
+  $("cardsh").hidden = !home; $("cardsh").textContent = t(home?(qn?"encontradas":"categorias"):"pastas");
   $("cardswrap").hidden = ks.length===0;
   $("tools").style.display = home ? "none" : "";
   $("cards").innerHTML = ks.map(x=>card(x,home&&!!qn)).join("");
@@ -515,18 +519,17 @@ function render(){
   document.querySelectorAll("#cards .cat").forEach(b=>b.onclick=async e=>{
     const descEdit=e.target.closest("[data-folder-desc]");
     if(descEdit){ e.stopPropagation(); const key=descEdit.dataset.folderDesc; const folder=allPaths(null).find(x=>route(x)===key); if(!folder) return; const old=(PMETA[key]&&PMETA[key].desc)||descOf(folder)||""; const value=prompt("Descrição do álbum:",old); if(value===null) return; try{ await DB.collection("pastas").doc(key).set({desc:value.trim()},{merge:true}); PMETA[key]={...(PMETA[key]||{}),desc:value.trim()}; render(); }catch(err){alert("Não foi possível salvar a descrição: "+(err.message||err));} return; }
-    const coverEdit=e.target.closest("[data-cover-folder]");
-    if(coverEdit){ e.stopPropagation(); const key=coverEdit.dataset.coverFolder; const folder=allPaths(null).find(x=>route(x)===key); if(!folder) return; const old=(PMETA[key]&&PMETA[key].capaPos)||{x:50,y:50}; const xRaw=prompt("Posição horizontal da capa (0 = esquerda, 50 = centro, 100 = direita):",String(old.x??50)); if(xRaw===null) return; const yRaw=prompt("Posição vertical da capa (0 = topo/rosto, 50 = centro, 100 = baixo):",String(old.y??50)); if(yRaw===null) return; const x=Math.max(0,Math.min(100,Number(xRaw))), y=Math.max(0,Math.min(100,Number(yRaw))); if(!Number.isFinite(x)||!Number.isFinite(y)){alert("Digite valores entre 0 e 100.");return;} try{ await DB.collection("pastas").doc(key).set({capaPos:{x,y}},{merge:true}); PMETA[key]={...(PMETA[key]||{}),capaPos:{x,y}}; render(); }catch(err){alert("Não foi possível ajustar a capa: "+(err.message||err));} return; }
     const edit=e.target.closest("[data-rename-folder]");
     if(edit){ e.stopPropagation(); const key=edit.dataset.renameFolder; const folder=allPaths(null).find(x=>route(x)===key); if(!folder) return;
-      const nome=(prompt("Novo nome do álbum/pasta:",folderName(folder))||"").trim().slice(0,60); if(!nome||nome===folderName(folder)) return;
+      const nome=(prompt("Novo nome do álbum:",folderName(folder))||"").trim().slice(0,60); if(!nome||nome===folderName(folder)) return;
       if(!slug(nome)||/[\/<>&"]/.test(nome)){alert('Use um nome válido, sem / < > " &');return;}
-      try{ await DB.collection("pastas").doc(key).set({nome},{merge:true}); PMETA[key]={...(PMETA[key]||{}),nome}; render(); }
+      try{ await DB.collection("pastas").doc(key).set({nome},{merge:true}); PMETA[key]={...(PMETA[key]||{}),nome}; rebuild(true); }
       catch(err){alert("Não foi possível renomear: "+(err.message||err));}
       return;
     }
     location.hash=b.dataset.r;
   });
+  if(UPA&&DB) document.querySelectorAll("#cards .cat").forEach(arrastarCapa);
   const q=norm(state.q.trim()), filtering=!!q||state.onlyFav;
   let list = home ? FOTOS : (filtering ? inside(p) : inside(p).filter(f=>lv(f,p.k).length===p.n.length));
   list = list.filter(f=>(!q||norm(lv(f,f.album?"a":"c").join(" ")+" "+photoTitle(f)).includes(q))&&(!state.onlyFav||favs.has(String(f.id))));
@@ -576,7 +579,7 @@ function render(){
     if(e.target.closest("[data-rename-photo]")){
       e.stopPropagation(); const f=state.list[+e.target.closest("[data-rename-photo]").dataset.renamePhoto];
       const nome=(prompt("Novo nome da foto:",photoTitle(f))||"").trim().slice(0,160); if(!nome||nome===photoTitle(f)) return;
-      try{ if(f.up) await DB.collection("fotos").doc(f.docId).update({titulo:nome}); else await DB.collection("meta").doc(pidOf(f)).set({titulo:nome},{merge:true}); META[pidOf(f)]={...(META[pidOf(f)]||{}),titulo:nome}; f.titulo=nome; render(); if($("lb").classList.contains("open")) openLb(cur); }catch(err){alert("Não foi possível renomear: "+(err.message||err));}
+      try{ if(f.up) await DB.collection("fotos").doc(f.docId).update({titulo:nome}); else await DB.collection("meta").doc(pidOf(f)).set({titulo:nome},{merge:true}); META[pidOf(f)]={...(META[pidOf(f)]||{}),titulo:nome}; f.titulo=nome; f.orig=nome; render(); if($("lb").classList.contains("open")) openLb(cur); }catch(err){alert("Não foi possível renomear: "+(err.message||err));}
       return;
     }
     if(e.target.classList.contains("heart")){
@@ -589,6 +592,34 @@ function render(){
     openLb(+el.dataset.i);
     };
   });
+}
+// Segure a capa e deslize para reposicionar; solte para salvar
+function arrastarCapa(b){
+  const abrir=b.onclick; let timer, ativo=false, moveu=false, x0, y0, ini, pos;
+  const ler=v=>parseFloat(b.style.getPropertyValue(v)), lim=n=>Math.round(Math.max(0,Math.min(100,n)));
+  b.onpointerdown=e=>{
+    if(e.button||e.target.closest("[data-rename-folder],[data-folder-desc]")) return;
+    moveu=false; x0=e.clientX; y0=e.clientY;
+    timer=setTimeout(()=>{ ativo=true; ini={x:ler("--cover-x"),y:ler("--cover-y")}; pos=ini; b.classList.add("drag","adj"); try{b.setPointerCapture(e.pointerId);}catch(x){} navigator.vibrate&&navigator.vibrate(30); },450);
+  };
+  b.onpointermove=e=>{
+    const dx=e.clientX-x0, dy=e.clientY-y0;
+    if(!ativo){ if(Math.hypot(dx,dy)>8) clearTimeout(timer); return; }
+    moveu=true; pos={x:lim(ini.x-dx/b.clientWidth*100),y:lim(ini.y-dy/b.clientHeight*100)};
+    b.style.setProperty("--cover-x",pos.x+"%"); b.style.setProperty("--cover-y",pos.y+"%");
+  };
+  const fim=async()=>{
+    clearTimeout(timer); if(!ativo) return;
+    ativo=false; b.classList.remove("drag"); b.dataset.segurou="1"; setTimeout(()=>delete b.dataset.segurou,400);
+    if(!moveu) return;
+    const key=b.dataset.r;
+    try{ await DB.collection("pastas").doc(key).set({capaPos:pos},{merge:true}); PMETA[key]={...(PMETA[key]||{}),capaPos:pos}; }
+    catch(err){ alert("Não foi possível salvar a posição: "+(err.message||err)); render(); }
+  };
+  b.onpointerup=fim; b.onpointercancel=fim;
+  b.addEventListener("touchmove",e=>{ if(ativo) e.preventDefault(); },{passive:false});
+  b.oncontextmenu=e=>e.preventDefault();
+  b.onclick=e=>{ if(b.dataset.segurou){ e.preventDefault(); return; } abrir.call(b,e); };
 }
 function updateBulkUI(){
   const visible=state.list||[], ids=visible.map(f=>String(f.id));
@@ -614,7 +645,7 @@ $("bulkmove").onclick=async()=>{
   const dest=allPaths(null).find(x=>route(x)===$("movetarget").value);
   const chosen=(state.list||[]).filter(f=>selectedPhotos.has(String(f.id)));
   if(!chosen.length||!dest||!UPA||!DB){ if(!dest) alert("Escolha o álbum de destino."); return; }
-  if(dest.k!=="c"){ alert("Escolha uma pasta dentro das categorias para mover as fotos."); return; }
+  if(dest.k!=="c"){ alert("Escolha um álbum dentro das categorias para mover as fotos."); return; }
   if(!confirm(`Mover ${chosen.length} foto(s) para “${dest.n.map(dn).join(" › ")}”?`)) return;
   let errors=[];
   for(const f of chosen){
@@ -711,7 +742,9 @@ function rebuild(r){
   FOTOS.forEach(f=>{
     const L=lv(f,f.album?"a":"c"), k=L.join("/");
     cnt[k]=(cnt[k]||0)+1;
-    f.titulo=(META[pidOf(f)]&&META[pidOf(f)].titulo)||dn(L[L.length-1]||"Foto")+" "+cnt[k];
+    const proprio=f.up&&f.orig&&f.orig!=="Foto"&&!/\s\d{3}$/.test(f.orig)?f.orig:"";
+    const album=L.length?folderName({k:f.album?"a":"c",n:L}):"Foto";
+    f.titulo=(META[pidOf(f)]&&META[pidOf(f)].titulo)||proprio||album+" "+cnt[k];
   });
   if(r) render();
 }
@@ -773,13 +806,13 @@ $("lbdel").onclick=async()=>{
   if(DB){
     try{
       DB.collection("fotos").onSnapshot(snap=>{
-        const ups=snap.docs.map(d=>{ const x=d.data()||{}; return {id:"u_"+d.id,docId:d.id,titulo:x.titulo||"Foto",cat:x.cat,subcat:x.subcat,subsub:x.subsub,sub4:x.sub4,sub5:x.sub5,w:x.w||800,h:x.h||600,data:x.data||"2026-01-01",src:ASSET_URL(x.asset),asset:x.asset,up:true,criado:x.criado||0,credito:x.credito||"",desc:x.desc||""}; });
+        const ups=snap.docs.map(d=>{ const x=d.data()||{}; return {id:"u_"+d.id,docId:d.id,titulo:x.titulo||"Foto",orig:x.titulo||"",cat:x.cat,subcat:x.subcat,subsub:x.subsub,sub4:x.sub4,sub5:x.sub5,w:x.w||800,h:x.h||600,data:x.data||"2026-01-01",src:ASSET_URL(x.asset),asset:x.asset,up:true,criado:x.criado||0,credito:x.credito||"",desc:x.desc||""}; });
         UPS=ups.sort((a,b)=>(a.criado-b.criado)||a.docId.localeCompare(b.docId)); rebuild(true);
       },()=>{});
       DB.collection("albuns").onSnapshot(snap=>{ ALBUNS=snap.docs.map(d=>({id:d.id, ...d.data()})); applyRoute(false); render(); },()=>{});
       DB.collection("ocultas").onSnapshot(snap=>{ OCULT=new Set(snap.docs.map(d=>d.id)); rebuild(true); },()=>{});
       DB.collection("meta").onSnapshot(snap=>{ META={}; snap.docs.forEach(d=>{ META[d.id]=d.data()||{}; }); rebuild(true); const f=state.list&&state.list[cur]; if($("lb").classList.contains("open")&&f) showMeta(f); },()=>{});
-      DB.collection("pastas").onSnapshot(snap=>{ PMETA={}; snap.docs.forEach(d=>{ PMETA[d.id]=d.data()||{}; }); renderFolderCredit(); const f=state.list&&state.list[cur]; if($("lb").classList.contains("open")&&f) showMeta(f); },()=>{});
+      DB.collection("pastas").onSnapshot(snap=>{ PMETA={}; snap.docs.forEach(d=>{ PMETA[d.id]=d.data()||{}; }); rebuild(true); renderFolderCredit(); const f=state.list&&state.list[cur]; if($("lb").classList.contains("open")&&f) showMeta(f); },()=>{});
     }catch(e){}
   }
   render();
