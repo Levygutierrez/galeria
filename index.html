@@ -125,7 +125,10 @@ body.nowm .wm{display:none}
 .cat{position:relative}
 .cat .rename-item{top:6px;left:6px}
 .ph .rename-item{top:6px;left:6px}
-.ph .bulkcheck{position:absolute;top:7px;right:7px;z-index:3;width:22px;height:22px;accent-color:var(--accent,#18b8c8);cursor:pointer;filter:drop-shadow(0 1px 2px #000)}
+.ph .bulkcheck{display:none;position:absolute;top:7px;right:7px;z-index:3;width:22px;height:22px;accent-color:var(--accent,#18b8c8);cursor:pointer;filter:drop-shadow(0 1px 2px #000)}
+body.selection-mode .ph .bulkcheck{display:block}
+body.selection-mode .ph{outline:2px solid var(--acc);outline-offset:2px}
+.ph{touch-action:pan-y}
 #bulkbar[hidden]{display:none!important}
 #bulkbar button,#bulkbar select{min-height:36px}
 
@@ -403,6 +406,9 @@ let UPA=null, DB=null, ASSET_URL=null;
 // (redes sociais abaixo)
 let state = {path:null, q:"", onlyFav:false, list:[]};
 let selectedPhotos = new Set();
+let selectionMode = false;
+let pressTimer = null;
+let longPressTriggered = false;
 const slug = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const norm = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 let ALBUNS=[];
@@ -512,7 +518,8 @@ function render(){
   $("photoshead").textContent = t(filtering?"resultados":"fotos_h");
   $("phwrap").hidden = !(list.length>0||filtering);
   $("none").hidden = !(ks.length===0 && list.length===0 && !filtering && !home);
-  $("bulkbar").hidden = !(UPA&&DB&&list.length>0&&!home);
+  $("bulkbar").hidden = !(UPA&&DB&&list.length>0&&!home&&selectionMode);
+  document.body.classList.toggle("selection-mode", selectionMode);
   if(UPA&&DB&&!home){
     const target=$("movetarget"), previous=target.value;
     target.innerHTML='<option value="">Mover para álbum…</option>'+allPaths(null).filter(x=>x.k==="c").map(x=>`<option value="${route(x)}">${x.n.map(dn).join(" › ")}</option>`).join("");
@@ -524,8 +531,28 @@ function render(){
   updateBulkUI();
   $("empty").hidden = list.length>0;
   $("favBtn").classList.toggle("on", state.onlyFav);
-  document.querySelectorAll(".ph").forEach(el=>el.onclick=async e=>{
-    if(e.target.closest("[data-select-photo]")){ e.stopPropagation(); const f=state.list[+e.target.closest("[data-select-photo]").dataset.selectPhoto]; const id=String(f.id); e.target.checked?selectedPhotos.add(id):selectedPhotos.delete(id); updateBulkUI(); return; }
+  document.querySelectorAll(".ph").forEach(el=>{
+    el.onpointerdown=e=>{
+      if(!UPA||!DB||home||e.target.closest("button,input")) return;
+      longPressTriggered=false;
+      const idx=+el.dataset.i;
+      pressTimer=setTimeout(()=>{
+        longPressTriggered=true; selectionMode=true;
+        const f=state.list[idx]; if(f) selectedPhotos.add(String(f.id));
+        render();
+      },550);
+    };
+    const cancelPress=()=>{ if(pressTimer){clearTimeout(pressTimer);pressTimer=null;} };
+    el.onpointerup=cancelPress; el.onpointerleave=cancelPress; el.onpointercancel=cancelPress;
+    el.onclick=async e=>{
+    if(longPressTriggered){ e.preventDefault(); longPressTriggered=false; return; }
+    if(selectionMode && !e.target.closest("[data-rename-photo],.heart")){
+      e.stopPropagation(); const f=state.list[+el.dataset.i]; if(!f) return;
+      const id=String(f.id); selectedPhotos.has(id)?selectedPhotos.delete(id):selectedPhotos.add(id);
+      if(selectedPhotos.size===0) selectionMode=false;
+      render(); return;
+    }
+    if(e.target.closest("[data-select-photo]")){ e.stopPropagation(); const f=state.list[+e.target.closest("[data-select-photo]").dataset.selectPhoto]; const id=String(f.id); e.target.checked?selectedPhotos.add(id):selectedPhotos.delete(id); if(selectedPhotos.size===0) selectionMode=false; render(); return; }
     if(e.target.closest("[data-rename-photo]")){
       e.stopPropagation(); const f=state.list[+e.target.closest("[data-rename-photo]").dataset.renamePhoto];
       const nome=(prompt("Novo nome da foto:",photoTitle(f))||"").trim().slice(0,160); if(!nome||nome===photoTitle(f)) return;
@@ -540,6 +567,7 @@ function render(){
       return;
     }
     openLb(+el.dataset.i);
+    };
   });
 }
 function updateBulkUI(){
@@ -550,7 +578,7 @@ function updateBulkUI(){
   $("selectall").indeterminate=count>0&&count<ids.length;
   $("bulkdelete").disabled=count===0; $("bulkmove").disabled=count===0;
 }
-$("selectall").onchange=e=>{ (state.list||[]).forEach(f=>e.target.checked?selectedPhotos.add(String(f.id)):selectedPhotos.delete(String(f.id))); render(); };
+$("selectall").onchange=e=>{ selectionMode=e.target.checked; (state.list||[]).forEach(f=>e.target.checked?selectedPhotos.add(String(f.id)):selectedPhotos.delete(String(f.id))); render(); };
 $("bulkdelete").onclick=async()=>{
   const chosen=(state.list||[]).filter(f=>selectedPhotos.has(String(f.id)));
   if(!chosen.length||!UPA||!DB) return;
@@ -560,7 +588,7 @@ $("bulkdelete").onclick=async()=>{
     try{ if(f.up){ await DB.collection("fotos").doc(f.docId).delete(); if(f.asset) await UPA.delete(f.asset); } else { await DB.collection("ocultas").doc(String(f.id)).set({oculta:true}); } selectedPhotos.delete(String(f.id)); }
     catch(err){ errors.push(photoTitle(f)+": "+(err.message||err)); }
   }
-  render(); alert(errors.length?"Algumas fotos não puderam ser excluídas:\n"+errors.join("\n"):"Fotos excluídas com sucesso.");
+  selectionMode=false; render(); alert(errors.length?"Algumas fotos não puderam ser excluídas:\n"+errors.join("\n"):"Fotos excluídas com sucesso.");
 };
 $("bulkmove").onclick=async()=>{
   const dest=allPaths(null).find(x=>route(x)===$("movetarget").value);
@@ -577,7 +605,7 @@ $("bulkmove").onclick=async()=>{
       selectedPhotos.delete(String(f.id));
     }catch(err){ errors.push(photoTitle(f)+": "+(err.message||err)); }
   }
-  $("movetarget").value=""; render(); alert(errors.length?"Algumas fotos não puderam ser movidas:\n"+errors.join("\n"):"Fotos movidas com sucesso.");
+  $("movetarget").value=""; selectionMode=false; render(); alert(errors.length?"Algumas fotos não puderam ser movidas:\n"+errors.join("\n"):"Fotos movidas com sucesso.");
 };
 let cur=0;
 function openLb(i){
