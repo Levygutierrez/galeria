@@ -14,5 +14,10 @@ document.documentElement.style.visibility = 'hidden';
       document.getElementById('sair').onclick = async () => { await sb.auth.signOut(); location.replace('login.html'); };
     }
     document.documentElement.style.visibility = '';
-  } catch (e) { console.error(e); location.replace('login.html'); }
+  } catch (e) {
+    console.error(e);
+    document.body.textContent = 'Erro ao verificar a conta: ' + (e.message || e);
+    document.body.style.cssText = 'background:#162231;color:#E6EFF1;font:16px system-ui;padding:2rem';
+    document.documentElement.style.visibility = '';
+  }
 })();
