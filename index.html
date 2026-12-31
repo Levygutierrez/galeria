@@ -152,7 +152,6 @@ body.selection-mode .ph{outline:2px solid var(--acc);outline-offset:2px}
 #tools2 input[type=search]{flex:none;width:120px;min-width:0;padding:6px 8px;font-size:16px;height:32px}
 body.organizando .ph{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;outline:1px dashed var(--acc);cursor:grab}
 body.organizando .ph button,body.organizando .ph input{display:none}
-body.organizando .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}
 body.organizando .ph{margin:0;aspect-ratio:2/3}
 body.organizando .ph img{height:100%;object-fit:cover}
 .ph.levando{opacity:.45}.ph.alvo{outline:4px solid var(--acc)}
@@ -165,7 +164,7 @@ body.lock #thumbs img{pointer-events:auto}
 #topo{text-align:center;margin:0 -16px}
 #topo img{display:block;margin:0 auto;width:min(520px,100%);max-height:520px;object-fit:cover;object-position:top;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
 #topo h1{position:relative;margin:0 0 56px;padding-top:12px;font-weight:400;line-height:1}
-#topo img+h1{margin-top:-90px}
+#topo img:not([hidden])+h1{margin-top:-90px}
 #topo .g{display:block;font:clamp(4rem,22vw,9rem)/1 Gloock,Georgia,serif;color:var(--fg);opacity:.4}
 #topo .df{display:block;margin-top:-.75em;font:clamp(3rem,16vw,6.5rem)/1 Allura,cursive;color:var(--acc)}
 #topo .wl{display:block;font:600 .8rem system-ui,sans-serif;letter-spacing:.2em;color:var(--muted)}
@@ -180,6 +179,19 @@ body.lock #thumbs img{pointer-events:auto}
 .menu a{padding:6px 0}
 body:has(#userchip:not([hidden])) .menu .entrar{display:none}
 .crumb{background:var(--card);padding:18px 20px;font-weight:700;text-transform:uppercase;font-size:.75rem}
+#hdimg[hidden],#plimg[hidden],#layoutbar[hidden]{display:none!important}
+#layoutbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:-40px 0 56px;font:.8rem system-ui,sans-serif}
+#layoutbar .btn{font-size:.8rem;padding:6px 10px}
+.cats,.grid{display:grid;columns:auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ph{margin:0;aspect-ratio:2/3}
+.ph img{height:100%;object-fit:cover}
+.cat .cat-info{padding:24px 5px 6px}
+.cat b,.ph .cap strong{font-size:.7rem;overflow-wrap:anywhere}
+.cat .count,.ph .cap{font-size:.62rem}
+.ph .cap{padding:20px 5px 6px}
+.cat em,.ph .cap small{display:none}
+@media(min-width:900px){.cats,.grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}}
+@media(max-width:899px){.cat .rename-item,.ph .rename-item,.cat .folder-desc-option,.cat .cover-option,.item-option,.heart{width:22px;height:22px;padding:0;font-size:11px}.cat .cover-option{top:56px}.item-option{top:32px}.cat .cover-option svg{width:13px;height:13px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Gloock&display=swap">
 </head>
@@ -200,11 +212,16 @@ body:has(#userchip:not([hidden])) .menu .entrar{display:none}
 </header>
 <main>
   <div id="topo">
-    <img src="header.png" alt="William Levy" onerror="this.remove()">
+    <img id="hdimg" src="header.png" alt="William Levy" onerror="this.hidden=true">
     <h1><span class="g">galeria</span><span class="df">de fotos</span><span class="wl">◆ WILLIAM LEVY</span></h1>
   </div>
+  <div id="layoutbar" hidden>
+    <label class="btn">Foto de cabeçalho<input type="file" accept="image/*" data-layout="header" hidden></label>
+    <label class="btn">Foto pequena<input type="file" accept="image/*" data-layout="polaroid" hidden></label>
+    <span id="layoutmsg" role="status"></span>
+  </div>
   <section class="intro" id="inicio">
-    <img class="polaroid" src="polaroid.jpg" alt="" onerror="this.remove()">
+    <img class="polaroid" id="plimg" src="polaroid.jpg" alt="" onerror="this.hidden=true">
     <div><p data-i="boasvindas">Bem-vindo à galeria de fotos dedicada ao ator William Levy: eventos, bastidores, photoshoots, projetos e muito mais. Use a busca, marque suas favoritas e toque em qualquer imagem para ampliar.</p><p data-i="aviso">As imagens pertencem aos seus respectivos donos. Para pedir a remoção de alguma, fale com o fã-clube pelo e-mail no rodapé.</p></div>
     <div id="redes"></div>
   </section>
@@ -522,6 +539,7 @@ function renderPage(){
   $("wlpage").innerHTML='<h2>'+t("bio_h")+'</h2><p class="bio">'+t("wl_bio")+'</p><h2>'+t("redes")+'</h2>'+blk("ator",t("ator"));
 }
 function render(){
+  aplicarLayout();
   if(state.page==="wl"){ renderPage(); return; }
   $("wlpage").hidden=true;
   const p=state.path, home=!p;
@@ -731,6 +749,27 @@ async function salvarPasta(key,v){
   await DB.collection("pastas").doc(key).set(tudo,{merge:true});
   PMETA[key]=tudo;
 }
+// Fotos do topo, enviadas pelo próprio site
+function aplicarLayout(){
+  $("layoutbar").hidden=!(UPA&&DB);
+  const l=PMETA._layout||{};
+  [["hdimg",l.header],["plimg",l.polaroid]].forEach(([id,a])=>{
+    const im=$(id); if(!a||im.dataset.asset===a) return;
+    im.dataset.asset=a; im.hidden=false; im.src=ASSET_URL(a);
+  });
+}
+document.querySelectorAll("[data-layout]").forEach(inp=>inp.onchange=async()=>{
+  const file=inp.files[0]; inp.value="";
+  if(!file||!UPA||!DB) return;
+  const msg=$("layoutmsg"); msg.textContent="Enviando…";
+  try{
+    const direto=/png|webp/.test(file.type)&&file.size<4e6;
+    const blob=direto?file:(await shrink(file)).blob;
+    const r=await UPA.upload(blob,{type:direto?file.type:"image/jpeg"});
+    await salvarPasta("_layout",{[inp.dataset.layout]:r.id});
+    aplicarLayout(); msg.textContent="Foto salva.";
+  }catch(err){ msg.textContent="Não foi possível salvar: "+(err.message||err); }
+});
 function updateBulkUI(){
   const visible=state.list||[], ids=visible.map(f=>String(f.id));
   const count=ids.filter(id=>selectedPhotos.has(id)).length;
