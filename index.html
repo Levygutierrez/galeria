@@ -206,31 +206,12 @@ body:has(#userchip:not([hidden])) .menu .entrar{display:none}
 @media(max-width:699px){.cat .rename-item,.ph .rename-item,.cat .folder-desc-option,.cat .cover-option,.item-option,.heart{width:22px;height:22px;padding:0;font-size:11px}.cat .cover-option{top:56px}.item-option{top:32px}.cat .cover-option svg{width:13px;height:13px}}
 @media(min-width:700px){.moldura{aspect-ratio:21/9}}
 #cards[hidden]{display:none!important}
-#cards{display:flex;flex-direction:column;gap:3px}
-.cathead,#cards .cat{display:grid;grid-template-columns:minmax(0,1fr) 58px 64px;align-items:stretch;width:100%}
-.cathead{background:var(--line);color:var(--acc);font:600 .65rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
-.cathead span{padding:14px 4px;text-align:center}
-.cathead span:first-child{text-align:left;padding-left:12px}
-#cards .cat{grid-template-columns:56px minmax(0,1fr) 58px 64px;column-gap:0;aspect-ratio:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;background:var(--card);color:var(--fg);text-align:left;font-family:system-ui,sans-serif}
-#cards .mini{align-self:center;margin-left:8px;width:48px;aspect-ratio:1;overflow:hidden;border-radius:4px}
-#cards .mini img{width:100%;height:100%;object-fit:cover}
-#cards .cat-info{position:static;background:none;text-shadow:none;color:inherit;opacity:1;padding:14px 10px;min-width:0}
-#cards .cat-info b{display:block;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase}
-#cards .cat-info em{display:block;margin-top:4px;font-style:normal;font-size:.72rem;color:var(--muted)}
-#cards .num{display:flex;align-items:center;justify-content:center;border-left:1px solid var(--line);font-size:.75rem;color:var(--muted)}
-#cards .acoes{display:flex;gap:6px;margin-top:6px}
-#cards .acoes:empty{display:none}
-#cards .acoes>span{position:static;display:flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0}
-@media(min-width:700px){.cathead{grid-template-columns:minmax(0,1fr) 140px 150px}#cards .cat{grid-template-columns:88px minmax(0,1fr) 140px 150px}#cards .mini{width:72px;margin-left:14px}#cards .cat-info{padding:24px 18px}#cards .cat-info b{font-size:.95rem}#cards .cat-info em{font-size:.8rem}}
-.destaque[hidden]{display:none!important}
-.destaque>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:18px}
-.destaque button{padding:0;border:0;background:none;cursor:pointer;aspect-ratio:2/3;overflow:hidden}
-.destaque img{display:block;width:100%;height:100%;object-fit:cover}
-.destaque>div{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
-.destaque button{display:block;aspect-ratio:2/3;min-width:0;min-height:0;border-radius:4px}
-@media(min-width:700px){.destaque>div{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}}
 .ph{overflow:hidden}
 .ph>:not(img){z-index:1}
+
+.cat .mini{display:block;width:100%;height:100%;overflow:hidden}
+.cat .num{display:none}
+.cat .acoes{display:contents}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Gloock&display=swap">
 </head>
@@ -283,7 +264,6 @@ body:has(#userchip:not([hidden])) .menu .entrar{display:none}
     <div class="cats" id="cards"></div>
   </div>
   <section id="wlpage" hidden></section>
-  <div class="destaque" id="recw" hidden><h2></h2><div></div></div>
   <div id="phwrap">
     <h2 id="photoshead">Fotos recentes</h2>
     <div id="bulkbar" hidden style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-family:system-ui,sans-serif">
@@ -381,7 +361,6 @@ const D={
  col_alb1:["Álbum","Album","Álbum","Album"],
  col_alb:["Álbuns","Albums","Álbumes","Album"],
  col_img:["Imagens","Images","Imágenes","Immagini"],
- sec_rec:["Fotos recentes","Recent photos","Fotos recientes","Foto recenti"],
  ph_hq:["Buscar fotos e álbuns…","Search photos and albums…","Buscar fotos y álbumes…","Cerca foto e album…"],
  ph_q:["Buscar por título…","Search by title…","Buscar por título…","Cerca per titolo…"],
  fav:["♥ Favoritas","♥ Favorites","♥ Favoritas","♥ Preferite"],
@@ -557,7 +536,7 @@ function card(p,sp){
   const key=route(p), saved=(PMETA[key]&&PMETA[key].desc)||"";
   const desc=saved||(sp&&p.n.length>1)?(saved||(p.n.slice(0,-1).map(dn).join(" › "))):descOf(p);
   const salvo=PMETA[key]&&PMETA[key].capaPos, pos=salvo||{x:50,y:50};
-  return `<button class="cat${salvo?" adj":""}" data-r="${key}" style="--z:${Number(pos.z)||1.2};--cover-x:${Number(pos.x??50)}%;--cover-y:${Number(pos.y??50)}%"><span class="mini"><img src="${imgSrc(cover)}" alt="" loading="lazy"></span><span class="cat-info"><b>${folderName(p)}</b>${desc?`<em>${desc}</em>`:""}<span class="acoes">${UPA&&DB?`<span class="rename-item" data-rename-folder="${key}" role="button" tabindex="0" title="Renomear álbum">✎</span><span class="folder-desc-option" data-folder-desc="${key}" role="button" tabindex="0" title="Editar descrição">☰</span>${fs.length?`<span class="cover-option" data-capa="${key}" role="button" tabindex="0" title="Escolher capa" aria-label="Escolher capa"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01"/></svg></span>`:""}`:""}</span></span><span class="num">${allPaths(p).length}</span><span class="num">${fs.length}</span></button>`;
+  return `<button class="cat${salvo?" adj":""}" data-r="${key}" style="--z:${Number(pos.z)||1.2};--cover-x:${Number(pos.x??50)}%;--cover-y:${Number(pos.y??50)}%"><span class="mini"><img src="${imgSrc(cover)}" alt="" loading="lazy"></span><span class="cat-info"><b>${folderName(p)}</b>${desc?`<em>${desc}</em>`:""}</span><span class="acoes">${UPA&&DB?`<span class="rename-item" data-rename-folder="${key}" role="button" tabindex="0" title="Renomear álbum">✎</span><span class="folder-desc-option" data-folder-desc="${key}" role="button" tabindex="0" title="Editar descrição">☰</span>${fs.length?`<span class="cover-option" data-capa="${key}" role="button" tabindex="0" title="Escolher capa" aria-label="Escolher capa"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01"/></svg></span>`:""}`:""}</span><span class="num">${allPaths(p).length}</span><span class="num">${fs.length}</span></button>`;
 }
 // ===== REDES SOCIAIS =====
 const ICON={
@@ -575,7 +554,7 @@ function blk(k,tit){ return '<div class="socrow"><h3 class="sochead">'+tit+'</h3
 function renderRedes(){ $("redes").innerHTML=blk("fan",t("fan")); }
 function renderPage(){
   $("albwrap").hidden=true;
-  $("inicio").hidden=true; $("cardswrap").hidden=true; $("redes").hidden=true; $("hq").hidden=true; $("recw").hidden=true; $("phwrap").hidden=true; $("none").hidden=true; $("upwrap").hidden=true;
+  $("inicio").hidden=true; $("cardswrap").hidden=true; $("redes").hidden=true; $("hq").hidden=true; $("phwrap").hidden=true; $("none").hidden=true; $("upwrap").hidden=true;
   $("head").hidden=false;
   $("crumb").innerHTML='<a href="#">'+t("inicio")+'</a> › <span>William Levy</span>';
   $("ftitle").textContent="William Levy";
@@ -636,10 +615,8 @@ function render(){
     }
     location.hash=b.dataset.r;
   });
-  if($("cards").querySelector(".cat")) $("cards").insertAdjacentHTML("afterbegin",`<div class="cathead"><span>${t(home?"col_cat":"col_alb1")}</span><span>${t("col_alb")}</span><span>${t("col_img")}</span></div>`);
   if(UPA&&DB) document.querySelectorAll("#cards .cat").forEach(arrastarCapa);
   const q=norm(state.q.trim()), filtering=!!q||state.onlyFav||!!state.recent;
-  destaques(home?null:p,filtering);
   let list = home ? FOTOS : (filtering ? inside(p) : inside(p).filter(f=>lv(f,p.k).length===p.n.length));
   list = list.filter(f=>(!q||norm(lv(f,f.album?"a":"c").join(" ")+" "+photoTitle(f)).includes(q))&&(!state.onlyFav||favs.has(String(f.id))));
   if(home && !filtering) list=[];
@@ -728,7 +705,7 @@ function arrastarCapa(b){
   const abrir=b.onclick;
   const segurou=segurar(b,()=>{
     const key=b.dataset.r;
-    ajustar(b.querySelector("img").src,"1",PMETA[key]&&PMETA[key].capaPos,async p=>{ await salvarPasta(key,{capaPos:p}); render(); });
+    ajustar(b.querySelector("img").src,"2/3",PMETA[key]&&PMETA[key].capaPos,async p=>{ await salvarPasta(key,{capaPos:p}); render(); });
   });
   b.onclick=e=>{ if(segurou()){ e.preventDefault(); return; } abrir.call(b,e); };
 }
@@ -836,26 +813,6 @@ document.querySelectorAll("[data-layout]").forEach(inp=>inp.onchange=async()=>{
     aplicarLayout(); msg.textContent="Foto salva.";
   }catch(err){ msg.textContent="Não foi possível salvar: "+(err.message||err); }
 });
-// Recentes da pasta aberta
-function destaques(p,esconder){
-  const todas=p?inside(p):FOTOS;
-  const quando=f=>f.criado||Date.parse(f.data)||0;
-  [["recw","sec_rec",[...todas].sort((a,b)=>quando(b)-quando(a))]].forEach(([id,chave,arr])=>{
-    const box=$(id), lista=arr.slice(0,8);
-    box.hidden=esconder||!lista.length;
-    box.querySelector("h2").textContent=t(chave);
-    box.querySelector("div").replaceChildren(...lista.map((f,i)=>{
-      const b=document.createElement("button"); b.type="button"; b.setAttribute("aria-label",photoTitle(f));
-      const im=b.appendChild(document.createElement("img")); im.loading="lazy"; im.src=imgSrc(f); im.alt="";
-      b.onclick=()=>{ state.list=lista; openLb(i); };
-      enquadrar(b,f);
-      return b;
-    }));
-  });
-}
-// ao fechar a foto, devolve a lista da página
-new MutationObserver((m)=>{ if(m[0].oldValue?.includes("open")&&!$("lb").classList.contains("open")) render(); })
-  .observe($("lb"),{attributes:true,attributeFilter:["class"],attributeOldValue:true});
 async function salvarMeta(id,v){
   const tudo={...(META[id]||{}),...v};
   await DB.collection("meta").doc(id).set(tudo,{merge:true});
