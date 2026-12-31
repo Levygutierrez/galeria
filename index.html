@@ -54,6 +54,7 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 40px}
 .hero{text-align:center;padding:36px 8px 24px}
 .hero h1{margin:0 0 10px;font-size:2rem}
 .hero p{margin:0 auto;max-width:560px;color:var(--muted);line-height:1.5}
+#hq[hidden]{display:none!important}
 #hq{display:block;width:min(250px,100%);margin:18px 0 0!important;padding:7px 10px;font-size:.85rem}
 .cat{border-bottom:0}
 
@@ -161,12 +162,30 @@ body.organizando .ph img{height:100%;object-fit:cover}
 #capadlg div button{padding:0;border:0;background:none;cursor:pointer}
 #capadlg img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px}
 body.lock #thumbs img{pointer-events:auto}
+#topo{text-align:center;margin:0 -16px}
+#topo img{display:block;margin:0 auto;width:min(520px,100%);max-height:520px;object-fit:cover;object-position:top;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+#topo h1{position:relative;margin:0 0 56px;padding-top:12px;font-weight:400;line-height:1}
+#topo img+h1{margin-top:-90px}
+#topo .g{display:block;font:clamp(4rem,22vw,9rem)/1 Gloock,Georgia,serif;color:var(--fg);opacity:.4}
+#topo .df{display:block;margin-top:-.75em;font:clamp(3rem,16vw,6.5rem)/1 Allura,cursive;color:var(--acc)}
+#topo .wl{display:block;font:600 .8rem system-ui,sans-serif;letter-spacing:.2em;color:var(--muted)}
+.intro{position:relative;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:center;background:var(--card);padding:24px 20px 44px;margin-bottom:44px;font:.85rem/1.7 system-ui,sans-serif;color:var(--muted)}
+.intro>div:not(#redes){flex:1 1 220px}
+.intro .polaroid{width:130px;aspect-ratio:4/5;object-fit:cover;border:7px solid #fff;border-bottom-width:24px;transform:rotate(-9deg);margin-top:-50px;box-shadow:0 6px 16px #0005}
+.intro #redes{position:absolute;right:16px;bottom:-26px}
+.intro #redes .socrow{margin:0}
+.intro #redes .sochead{display:none}
+.intro #redes .soc a{width:48px;height:48px}
+.menu{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;width:auto;background:var(--card);border-radius:16px;padding:20px 12px;margin:0 0 14px;scroll-margin-top:64px;font:700 .7rem system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.menu a{padding:6px 0}
+body:has(#userchip:not([hidden])) .menu .entrar{display:none}
+.crumb{background:var(--card);padding:18px 20px;font-weight:700;text-transform:uppercase;font-size:.75rem}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Gloock&display=swap">
 </head>
 <body>
 <header>
   <span class="logo">Galeria William Levy</span>
-  <nav><a href="#" data-i="inicio">Início</a><a href="#william-levy">William Levy</a></nav>
   <a class="loginbtn" href="login.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-i="entrar">Entrar</span></a>
   <div class="userchip" id="userchip" hidden>
     <button type="button" class="userbtn" id="userbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="umenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="uname" id="uname"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -180,13 +199,19 @@ body.lock #thumbs img{pointer-events:auto}
   <label class="langbtn" title="Idioma"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="langcode">ES</span><select id="lang" aria-label="Idioma"><option value="es">Español</option><option value="pt">Português</option><option value="en">English</option><option value="it">Italiano</option></select></label>
 </header>
 <main>
-  <section class="hero" id="inicio">
-    <h1>Galeria William Levy</h1>
-    <p data-i="boasvindas">Bem-vindo à galeria de fotos dedicada ao ator William Levy: eventos, bastidores, photoshoots, projetos e muito mais. Use a busca, marque suas favoritas e toque em qualquer imagem para ampliar.</p>
-  
+  <div id="topo">
+    <img src="header.png" alt="William Levy" onerror="this.remove()">
+    <h1><span class="g">galeria</span><span class="df">de fotos</span><span class="wl">◆ WILLIAM LEVY</span></h1>
+  </div>
+  <section class="intro" id="inicio">
+    <img class="polaroid" src="polaroid.jpg" alt="" onerror="this.remove()">
+    <div><p data-i="boasvindas">Bem-vindo à galeria de fotos dedicada ao ator William Levy: eventos, bastidores, photoshoots, projetos e muito mais. Use a busca, marque suas favoritas e toque em qualquer imagem para ampliar.</p><p data-i="aviso">As imagens pertencem aos seus respectivos donos. Para pedir a remoção de alguma, fale com o fã-clube pelo e-mail no rodapé.</p></div>
     <div id="redes"></div>
-    <input type="search" id="hq" placeholder="Buscar fotos e álbuns…" style="display:block;width:min(420px,100%);margin:18px auto 0">
   </section>
+  <nav class="menu" id="menu">
+    <a href="#" data-i="inicio">Início</a><a class="entrar" href="login.html" data-i="entrar">Entrar</a><a href="#" data-ir="lista" data-i="lista">Lista de álbuns</a><a href="#" data-ir="ultimos" data-i="ultimos">Últimos envios</a><a href="#" data-ir="fav" data-i="favmenu">Favoritos</a><a href="#" data-ir="busca" data-i="pesquisar">Pesquisar</a><a href="#william-levy">William Levy</a>
+  </nav>
+  <input type="search" id="hq" placeholder="Buscar fotos e álbuns…">
   <div id="head" hidden><div class="crumb" id="crumb"></div><h1 class="ftitle" id="ftitle"></h1>
     <p id="fdesc" style="margin:0 0 4px;color:var(--muted);font-family:system-ui,sans-serif;font-size:.95rem"></p>
     <p id="fcred" style="margin:0 0 4px;color:var(--muted);font-family:system-ui,sans-serif;font-size:.85rem"></p>
@@ -290,6 +315,11 @@ const D={
  sair:["Sair","Sign out","Cerrar sesión","Esci"],
  minhaConta:["Minha conta","My account","Mi cuenta","Il mio account"],
  boasvindas:["Bem-vindo à galeria de fotos dedicada ao ator William Levy: eventos, bastidores, photoshoots, projetos e muito mais. Use a busca, marque suas favoritas e toque em qualquer imagem para ampliar.","Welcome to the photo gallery dedicated to actor William Levy: events, behind the scenes, photoshoots, projects and more. Use the search, mark your favorites and tap any image to enlarge it.","Bienvenido a la galería de fotos dedicada al actor William Levy: eventos, entre bastidores, sesiones de fotos, proyectos y mucho más. Usa el buscador, marca tus favoritas y toca cualquier imagen para ampliarla.","Benvenuto nella galleria fotografica dedicata all'attore William Levy: eventi, dietro le quinte, servizi fotografici, progetti e molto altro. Usa la ricerca, segna i tuoi preferiti e tocca un'immagine per ingrandirla."],
+ lista:["Lista de álbuns","Album list","Lista de álbumes","Elenco album"],
+ ultimos:["Últimos envios","Latest uploads","Últimas subidas","Ultimi caricamenti"],
+ favmenu:["Favoritos","Favorites","Favoritos","Preferiti"],
+ pesquisar:["Pesquisar","Search","Buscar","Cerca"],
+ aviso:["As imagens pertencem aos seus respectivos donos. Para pedir a remoção de alguma, fale com o fã-clube pelo e-mail no rodapé.","Images belong to their respective owners. To request a removal, contact the fan club at the email in the footer.","Las imágenes pertenecen a sus respectivos dueños. Para pedir que se retire alguna, escribe al club de fans al correo del pie de página.","Le immagini appartengono ai rispettivi proprietari. Per chiederne la rimozione, scrivi al fan club all'email a piè di pagina."],
  ph_hq:["Buscar fotos e álbuns…","Search photos and albums…","Buscar fotos y álbumes…","Cerca foto e album…"],
  ph_q:["Buscar por título…","Search by title…","Buscar por título…","Cerca per titolo…"],
  fav:["♥ Favoritas","♥ Favorites","♥ Favoritas","♥ Preferite"],
@@ -483,7 +513,7 @@ function blk(k,tit){ return '<div class="socrow"><h3 class="sochead">'+tit+'</h3
 function renderRedes(){ $("redes").innerHTML=blk("fan",t("fan")); }
 function renderPage(){
   $("albwrap").hidden=true;
-  $("inicio").hidden=true; $("cardswrap").hidden=true; $("redes").hidden=true; $("phwrap").hidden=true; $("none").hidden=true; $("upwrap").hidden=true;
+  $("inicio").hidden=true; $("cardswrap").hidden=true; $("redes").hidden=true; $("hq").hidden=true; $("phwrap").hidden=true; $("none").hidden=true; $("upwrap").hidden=true;
   $("head").hidden=false;
   $("crumb").innerHTML='<a href="#">'+t("inicio")+'</a> › <span>William Levy</span>';
   $("ftitle").textContent="William Levy";
@@ -526,28 +556,29 @@ function render(){
   $("cardswrap").hidden = ks.length===0;
   $("tools").style.display = home ? "none" : "";
   $("cards").innerHTML = ks.map(x=>card(x,home&&!!qn)).join("");
-  $("redes").hidden = !home;
+  $("redes").hidden = !home; $("hq").hidden = !home;
   if(home) renderRedes();
   document.querySelectorAll("#cards .cat").forEach(b=>b.onclick=async e=>{
     const descEdit=e.target.closest("[data-folder-desc]");
-    if(descEdit){ e.stopPropagation(); const key=descEdit.dataset.folderDesc; const folder=allPaths(null).find(x=>route(x)===key); if(!folder) return; const old=(PMETA[key]&&PMETA[key].desc)||descOf(folder)||""; const value=prompt("Descrição do álbum:",old); if(value===null) return; try{ await DB.collection("pastas").doc(key).set({desc:value.trim()},{merge:true}); PMETA[key]={...(PMETA[key]||{}),desc:value.trim()}; render(); }catch(err){alert("Não foi possível salvar a descrição: "+(err.message||err));} return; }
+    if(descEdit){ e.stopPropagation(); const key=descEdit.dataset.folderDesc; const folder=allPaths(null).find(x=>route(x)===key); if(!folder) return; const old=(PMETA[key]&&PMETA[key].desc)||descOf(folder)||""; const value=prompt("Descrição do álbum:",old); if(value===null) return; try{ await salvarPasta(key,{desc:value.trim()}); PMETA[key]={...(PMETA[key]||{}),desc:value.trim()}; render(); }catch(err){alert("Não foi possível salvar a descrição: "+(err.message||err));} return; }
     const capa=e.target.closest("[data-capa]");
     if(capa){ e.stopPropagation(); escolherCapa(capa.dataset.capa); return; }
     const edit=e.target.closest("[data-rename-folder]");
     if(edit){ e.stopPropagation(); const key=edit.dataset.renameFolder; const folder=allPaths(null).find(x=>route(x)===key); if(!folder) return;
       const nome=(prompt("Novo nome do álbum:",folderName(folder))||"").trim().slice(0,60); if(!nome||nome===folderName(folder)) return;
       if(!slug(nome)||/[\/<>&"]/.test(nome)){alert('Use um nome válido, sem / < > " &');return;}
-      try{ await DB.collection("pastas").doc(key).set({nome},{merge:true}); PMETA[key]={...(PMETA[key]||{}),nome}; rebuild(true); }
+      try{ await salvarPasta(key,{nome}); PMETA[key]={...(PMETA[key]||{}),nome}; rebuild(true); }
       catch(err){alert("Não foi possível renomear: "+(err.message||err));}
       return;
     }
     location.hash=b.dataset.r;
   });
   if(UPA&&DB) document.querySelectorAll("#cards .cat").forEach(arrastarCapa);
-  const q=norm(state.q.trim()), filtering=!!q||state.onlyFav;
+  const q=norm(state.q.trim()), filtering=!!q||state.onlyFav||!!state.recent;
   let list = home ? FOTOS : (filtering ? inside(p) : inside(p).filter(f=>lv(f,p.k).length===p.n.length));
   list = list.filter(f=>(!q||norm(lv(f,f.album?"a":"c").join(" ")+" "+photoTitle(f)).includes(q))&&(!state.onlyFav||favs.has(String(f.id))));
   if(home && !filtering) list=[];
+  if(home&&state.recent) list=FOTOS.filter(f=>f.up).sort((a,b)=>b.criado-a.criado).slice(0,40);
   if(!home&&!filtering) list=ordenar(list,route(p));
   state.list=list;
   const podeOrg=!!(UPA&&DB&&!home&&!filtering&&list.length>1);
@@ -634,7 +665,7 @@ function arrastarCapa(b){
     ativo=false; b.classList.remove("drag"); b.dataset.segurou="1"; setTimeout(()=>delete b.dataset.segurou,400);
     if(!moveu) return;
     const key=b.dataset.r;
-    try{ await DB.collection("pastas").doc(key).set({capaPos:pos},{merge:true}); PMETA[key]={...(PMETA[key]||{}),capaPos:pos}; }
+    try{ await salvarPasta(key,{capaPos:pos}); PMETA[key]={...(PMETA[key]||{}),capaPos:pos}; }
     catch(err){ alert("Não foi possível salvar a posição: "+(err.message||err)); render(); }
   };
   b.onpointerup=fim; b.onpointercancel=fim;
@@ -659,7 +690,7 @@ function escolherCapa(key){
     const im=bt.appendChild(document.createElement("img")); im.loading="lazy"; im.src=imgSrc(f); im.alt="";
     bt.onclick=async()=>{
       const v={capa:String(f.id),capaPos:null};
-      try{ await DB.collection("pastas").doc(key).set(v,{merge:true}); PMETA[key]={...(PMETA[key]||{}),...v}; d.close(); render(); }
+      try{ await salvarPasta(key,v); PMETA[key]={...(PMETA[key]||{}),...v}; d.close(); render(); }
       catch(err){ alert("Não foi possível salvar a capa: "+(err.message||err)); }
     };
     return bt;
@@ -687,12 +718,18 @@ function arrastarFoto(el){
     const ids=state.list.map(f=>String(f.id)), [id]=ids.splice(+el.dataset.i,1);
     ids.splice(destino,0,id);
     const key=route(state.path);
-    try{ await DB.collection("pastas").doc(key).set({ordem:ids},{merge:true}); PMETA[key]={...(PMETA[key]||{}),ordem:ids}; rebuild(true); }
+    try{ await salvarPasta(key,{ordem:ids}); PMETA[key]={...(PMETA[key]||{}),ordem:ids}; rebuild(true); }
     catch(err){ alert("Não foi possível salvar a ordem: "+(err.message||err)); }
   };
   el.onpointercancel=limpar; el.onpointerleave=()=>{ if(!ativo) clearTimeout(timer); };
   el.addEventListener("touchmove",e=>{ if(ativo) e.preventDefault(); },{passive:false});
   el.oncontextmenu=e=>e.preventDefault();
+}
+// Grava o álbum com todos os dados juntos, para uma mudança não apagar outra
+async function salvarPasta(key,v){
+  const tudo={...(PMETA[key]||{}),...v};
+  await DB.collection("pastas").doc(key).set(tudo,{merge:true});
+  PMETA[key]=tudo;
 }
 function updateBulkUI(){
   const visible=state.list||[], ids=visible.map(f=>String(f.id));
@@ -764,14 +801,24 @@ document.addEventListener("keydown",e=>{
 $("q").oninput=e=>{state.q=e.target.value;$("hq").value=state.q;render();};
 $("hq").oninput=e=>{state.q=e.target.value;$("q").value=state.q;render();};
 $("orgbtn").onclick=()=>{organizando=!organizando;selectedPhotos.clear();selectionMode=false;render();};
+document.querySelectorAll("[data-ir]").forEach(a=>a.onclick=e=>{
+  e.preventDefault();
+  history.pushState(null,"",location.pathname+location.search); applyRoute(false);
+  const ir=a.dataset.ir;
+  state.onlyFav=ir==="fav"; state.recent=ir==="ultimos"; render();
+  const alvo=$(ir==="lista"?"cardswrap":ir==="busca"?"hq":"phwrap");
+  alvo.scrollIntoView({block:ir==="busca"?"center":"start"});
+  if(ir==="busca") alvo.focus({preventScroll:true});
+});
 $("favBtn").onclick=()=>{state.onlyFav=!state.onlyFav;render();};
-$("allBtn").onclick=()=>{state.q="";state.onlyFav=false;$("q").value="";$("hq").value="";render();};
+$("allBtn").onclick=()=>{state.recent=false;state.q="";state.onlyFav=false;$("q").value="";$("hq").value="";render();};
 // Cada pasta é uma página com link próprio (#nome)
 function currentHash(){ try{ return decodeURIComponent(location.hash.slice(1)); }catch(e){ return ""; } }
 function applyRoute(first){
+  state.recent=false;
   const h=currentHash(), p=h ? (allPaths(null).find(x=>route(x)===h)||null) : null;
   if(h==="william-levy"){ state.path=null; state.page="wl"; state.q=""; state.onlyFav=false; $("q").value=""; $("hq").value=""; render(); window.scrollTo(0,0); return; }
-  if(p||h===""){ state.page=null; state.path=p; state.q=""; state.onlyFav=false; $("q").value=""; $("hq").value=""; render(); window.scrollTo(0,0); }
+  if(p||h===""){ state.page=null; state.path=p; state.q=""; state.onlyFav=false; $("q").value=""; $("hq").value=""; render(); window.scrollTo(0,0); if(p) $("menu").scrollIntoView({behavior:"instant"}); }
   else if(first){ state.page=null; state.path=null; render(); }
 }
 window.addEventListener("hashchange",()=>applyRoute(false));
@@ -801,7 +848,7 @@ $("edsave").onclick=async()=>{
 };
 $("fcsave").onclick=async()=>{
   const p=state.path; if(!p||!DB) return;
-  try{ await DB.collection("pastas").doc(route(p)).set({credito:$("fcin").value.trim()},{merge:true}); }catch(e){}
+  try{ await salvarPasta(route(p),{credito:$("fcin").value.trim()}); }catch(e){ alert("Não foi possível salvar: "+(e.message||e)); }
 };
 // ===== PROTEÇÃO DAS IMAGENS (teste) =====
 const PROTECAO={menu:true,marca:false};
