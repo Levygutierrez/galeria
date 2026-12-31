@@ -170,12 +170,12 @@ body.organizando .ph img{height:100%;object-fit:cover}
 body.lock #thumbs img{pointer-events:auto}
 #topo{text-align:center;margin:0 -16px}
 body{overflow-x:clip}
-.moldura{width:100vw;margin-left:calc(50% - 50vw);aspect-ratio:4/3;overflow:hidden;position:relative;-webkit-mask-image:radial-gradient(ellipse 85% 100% at 50% 0,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 85% 100% at 50% 0,#000 55%,transparent 100%)}
-.moldura::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 35%,color-mix(in srgb,var(--acc) 55%,transparent) 75%,var(--bg))}
+.moldura{width:100vw;margin-left:calc(50% - 50vw);aspect-ratio:4/3;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}
+.moldura::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 68%,color-mix(in srgb,var(--acc) 20%,transparent) 88%,color-mix(in srgb,var(--bg) 75%,transparent))}
 .moldura img,.recorte img{display:block;width:100%;height:100%;object-fit:cover}
 .moldura:has(img[hidden]),.polaroid:has(img[hidden]){display:none}
 #topo h1{position:relative;margin:0 0 56px;padding-top:12px;font-weight:400;line-height:1}
-.moldura:has(img:not([hidden]))+h1{margin-top:-90px}
+.moldura:has(img:not([hidden]))+h1{margin-top:-20px}
 #topo .g{display:block;font:clamp(4rem,22vw,9rem)/1 Gloock,Georgia,serif;color:var(--fg);opacity:.4}
 #topo .df{display:block;margin-top:-.75em;font:clamp(3rem,16vw,6.5rem)/1 Allura,cursive;color:var(--acc)}
 #topo .wl{display:block;font:600 .8rem system-ui,sans-serif;letter-spacing:.2em;color:var(--muted)}
@@ -205,6 +205,23 @@ body:has(#userchip:not([hidden])) .menu .entrar{display:none}
 @media(min-width:700px){.cats,.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}}
 @media(max-width:699px){.cat .rename-item,.ph .rename-item,.cat .folder-desc-option,.cat .cover-option,.item-option,.heart{width:22px;height:22px;padding:0;font-size:11px}.cat .cover-option{top:56px}.item-option{top:32px}.cat .cover-option svg{width:13px;height:13px}}
 @media(min-width:700px){.moldura{aspect-ratio:21/9}}
+#cards[hidden]{display:none!important}
+#cards{display:flex;flex-direction:column;gap:3px}
+.cathead,#cards .cat{display:grid;grid-template-columns:minmax(0,1fr) 58px 64px;align-items:stretch;width:100%}
+.cathead{background:var(--line);color:var(--acc);font:600 .65rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.cathead span{padding:14px 4px;text-align:center}
+.cathead span:first-child{text-align:left;padding-left:12px}
+#cards .cat{grid-template-columns:56px minmax(0,1fr) 58px 64px;column-gap:0;aspect-ratio:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;background:var(--card);color:var(--fg);text-align:left;font-family:system-ui,sans-serif}
+#cards .mini{align-self:center;margin-left:8px;width:48px;aspect-ratio:1;overflow:hidden;border-radius:4px}
+#cards .mini img{width:100%;height:100%;object-fit:cover}
+#cards .cat-info{position:static;background:none;text-shadow:none;color:inherit;opacity:1;padding:14px 10px;min-width:0}
+#cards .cat-info b{display:block;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase}
+#cards .cat-info em{display:block;margin-top:4px;font-style:normal;font-size:.72rem;color:var(--muted)}
+#cards .num{display:flex;align-items:center;justify-content:center;border-left:1px solid var(--line);font-size:.75rem;color:var(--muted)}
+#cards .acoes{display:flex;gap:6px;margin-top:6px}
+#cards .acoes:empty{display:none}
+#cards .acoes>span{position:static;display:flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0}
+@media(min-width:700px){.cathead{grid-template-columns:minmax(0,1fr) 140px 150px}#cards .cat{grid-template-columns:88px minmax(0,1fr) 140px 150px}#cards .mini{width:72px;margin-left:14px}#cards .cat-info{padding:24px 18px}#cards .cat-info b{font-size:.95rem}#cards .cat-info em{font-size:.8rem}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Gloock&display=swap">
 </head>
@@ -350,6 +367,10 @@ const D={
  favmenu:["Favoritos","Favorites","Favoritos","Preferiti"],
  pesquisar:["Pesquisar","Search","Buscar","Cerca"],
  aviso:["As imagens pertencem aos seus respectivos donos. Para pedir a remoção de alguma, fale com o fã-clube pelo e-mail no rodapé.","Images belong to their respective owners. To request a removal, contact the fan club at the email in the footer.","Las imágenes pertenecen a sus respectivos dueños. Para pedir que se retire alguna, escribe al club de fans al correo del pie de página.","Le immagini appartengono ai rispettivi proprietari. Per chiederne la rimozione, scrivi al fan club all'email a piè di pagina."],
+ col_cat:["Categoria","Category","Categoría","Categoria"],
+ col_alb1:["Álbum","Album","Álbum","Album"],
+ col_alb:["Álbuns","Albums","Álbumes","Album"],
+ col_img:["Imagens","Images","Imágenes","Immagini"],
  ph_hq:["Buscar fotos e álbuns…","Search photos and albums…","Buscar fotos y álbumes…","Cerca foto e album…"],
  ph_q:["Buscar por título…","Search by title…","Buscar por título…","Cerca per titolo…"],
  fav:["♥ Favoritas","♥ Favorites","♥ Favoritas","♥ Preferite"],
@@ -525,7 +546,7 @@ function card(p,sp){
   const key=route(p), saved=(PMETA[key]&&PMETA[key].desc)||"";
   const desc=saved||(sp&&p.n.length>1)?(saved||(p.n.slice(0,-1).map(dn).join(" › "))):descOf(p);
   const salvo=PMETA[key]&&PMETA[key].capaPos, pos=salvo||{x:50,y:50};
-  return `<button class="cat${salvo?" adj":""}" data-r="${key}" style="--z:${Number(pos.z)||1.2};--cover-x:${Number(pos.x??50)}%;--cover-y:${Number(pos.y??50)}%"><img src="${imgSrc(cover)}" alt=""><div class="cat-info"><b>${folderName(p)}</b>${desc?`<em>${desc}</em>`:""}<span class="count">${fs.length} ${t(fs.length===1?"foto":"fotos")}</span></div>${UPA&&DB?`<span class="rename-item" data-rename-folder="${key}" role="button" tabindex="0" title="Renomear álbum">✎</span><span class="folder-desc-option" data-folder-desc="${key}" role="button" tabindex="0" title="Editar descrição">☰</span>${fs.length?`<span class="cover-option" data-capa="${key}" role="button" tabindex="0" title="Escolher capa" aria-label="Escolher capa"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01"/></svg></span>`:""}`:""}</button>`;
+  return `<button class="cat${salvo?" adj":""}" data-r="${key}" style="--z:${Number(pos.z)||1.2};--cover-x:${Number(pos.x??50)}%;--cover-y:${Number(pos.y??50)}%"><span class="mini"><img src="${imgSrc(cover)}" alt="" loading="lazy"></span><span class="cat-info"><b>${folderName(p)}</b>${desc?`<em>${desc}</em>`:""}<span class="acoes">${UPA&&DB?`<span class="rename-item" data-rename-folder="${key}" role="button" tabindex="0" title="Renomear álbum">✎</span><span class="folder-desc-option" data-folder-desc="${key}" role="button" tabindex="0" title="Editar descrição">☰</span>${fs.length?`<span class="cover-option" data-capa="${key}" role="button" tabindex="0" title="Escolher capa" aria-label="Escolher capa"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01"/></svg></span>`:""}`:""}</span></span><span class="num">${allPaths(p).length}</span><span class="num">${fs.length}</span></button>`;
 }
 // ===== REDES SOCIAIS =====
 const ICON={
@@ -604,6 +625,7 @@ function render(){
     }
     location.hash=b.dataset.r;
   });
+  if($("cards").querySelector(".cat")) $("cards").insertAdjacentHTML("afterbegin",`<div class="cathead"><span>${t(home?"col_cat":"col_alb1")}</span><span>${t("col_alb")}</span><span>${t("col_img")}</span></div>`);
   if(UPA&&DB) document.querySelectorAll("#cards .cat").forEach(arrastarCapa);
   const q=norm(state.q.trim()), filtering=!!q||state.onlyFav||!!state.recent;
   let list = home ? FOTOS : (filtering ? inside(p) : inside(p).filter(f=>lv(f,p.k).length===p.n.length));
@@ -693,7 +715,7 @@ function arrastarCapa(b){
   const abrir=b.onclick;
   const segurou=segurar(b,()=>{
     const key=b.dataset.r;
-    ajustar(b.querySelector("img").src,"2/3",PMETA[key]&&PMETA[key].capaPos,async p=>{ await salvarPasta(key,{capaPos:p}); render(); });
+    ajustar(b.querySelector("img").src,"1",PMETA[key]&&PMETA[key].capaPos,async p=>{ await salvarPasta(key,{capaPos:p}); render(); });
   });
   b.onclick=e=>{ if(segurou()){ e.preventDefault(); return; } abrir.call(b,e); };
 }
