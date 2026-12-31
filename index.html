@@ -229,6 +229,8 @@ body:has(#userchip:not([hidden])) .menu .entrar{display:none}
 .destaque>div{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
 .destaque button{display:block;aspect-ratio:2/3;min-width:0;min-height:0;border-radius:4px}
 @media(min-width:700px){.destaque>div{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}}
+.ph{overflow:hidden}
+.ph>:not(img){z-index:1}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Gloock&display=swap">
 </head>
@@ -276,13 +278,12 @@ body:has(#userchip:not([hidden])) .menu .entrar{display:none}
   <button class="btn" type="button" id="orgbtn" hidden>⇅ Organizar</button>
   <div class="tools" id="tools"><input type="search" id="q" placeholder="Buscar por título…"><button class="btn" type="button" id="favBtn" title="Favoritas" aria-label="Favoritas">♥</button><button class="btn" type="button" id="allBtn" title="Limpar" aria-label="Limpar">✕</button></div>
   </div>
-  <div class="destaque" id="recw" hidden><h2></h2><div></div></div>
   <div id="cardswrap">
     <h2 id="cardsh">Categorias</h2>
     <div class="cats" id="cards"></div>
   </div>
   <section id="wlpage" hidden></section>
-  <div class="destaque" id="visw" hidden><h2></h2><div></div></div>
+  <div class="destaque" id="recw" hidden><h2></h2><div></div></div>
   <div id="phwrap">
     <h2 id="photoshead">Fotos recentes</h2>
     <div id="bulkbar" hidden style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-family:system-ui,sans-serif">
@@ -313,7 +314,7 @@ body:has(#userchip:not([hidden])) .menu .entrar{display:none}
     <input id="edcred" maxlength="120" style="width:100%;margin:6px 0;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit">
     <button class="btn" id="edsave" data-i="salvar">Salvar</button> <button class="btn" id="edcancel" data-i="cancelar">Cancelar</button> <span id="edmsg" style="font-size:.8rem;color:#fff"></span>
   </div>
-  <button class="btn" id="lbdel" hidden style="margin-top:10px">Excluir foto</button>
+  <button class="btn" id="lbdel" hidden style="margin-top:10px">Excluir foto</button> <button class="btn" type="button" id="lbaj" hidden style="margin-top:10px">Ajustar enquadramento</button>
 </div>
 
 <script src="fotos.js"></script>
@@ -381,7 +382,6 @@ const D={
  col_alb:["Álbuns","Albums","Álbumes","Album"],
  col_img:["Imagens","Images","Imágenes","Immagini"],
  sec_rec:["Fotos recentes","Recent photos","Fotos recientes","Foto recenti"],
- sec_vis:["Fotos mais vistas","Most viewed photos","Fotos más vistas","Foto più viste"],
  ph_hq:["Buscar fotos e álbuns…","Search photos and albums…","Buscar fotos y álbumes…","Cerca foto e album…"],
  ph_q:["Buscar por título…","Search by title…","Buscar por título…","Cerca per titolo…"],
  fav:["♥ Favoritas","♥ Favorites","♥ Favoritas","♥ Preferite"],
@@ -575,7 +575,7 @@ function blk(k,tit){ return '<div class="socrow"><h3 class="sochead">'+tit+'</h3
 function renderRedes(){ $("redes").innerHTML=blk("fan",t("fan")); }
 function renderPage(){
   $("albwrap").hidden=true;
-  $("inicio").hidden=true; $("cardswrap").hidden=true; $("redes").hidden=true; $("hq").hidden=true; $("recw").hidden=true; $("visw").hidden=true; $("phwrap").hidden=true; $("none").hidden=true; $("upwrap").hidden=true;
+  $("inicio").hidden=true; $("cardswrap").hidden=true; $("redes").hidden=true; $("hq").hidden=true; $("recw").hidden=true; $("phwrap").hidden=true; $("none").hidden=true; $("upwrap").hidden=true;
   $("head").hidden=false;
   $("crumb").innerHTML='<a href="#">'+t("inicio")+'</a> › <span>William Levy</span>';
   $("ftitle").textContent="William Levy";
@@ -664,6 +664,7 @@ function render(){
   $("grid").innerHTML = list.map((f,i)=>
     `<div class="ph" data-i="${i}"><img loading="lazy" src="${imgSrc(f)}" alt="${photoTitle(f)}"><span class="wm"></span>${UPA&&DB?`<input class="bulkcheck" type="checkbox" data-select-photo="${i}" aria-label="Selecionar foto" ${selectedPhotos.has(String(f.id))?"checked":""}><button class="rename-item" type="button" data-rename-photo="${i}" title="Renomear foto">✎</button><button class="item-option" type="button" data-photo-desc="${i}" title="Editar descrição">☰</button>`:""}<button class="heart ${favs.has(String(f.id))?"on":""}" data-id="${f.id}" aria-label="Favoritar">♥</button><div class="cap"><strong>${photoTitle(f)}</strong>${metaOf(f).desc?`<small>${metaOf(f).desc}</small>`:""}</div></div>`
   ).join("");
+  document.querySelectorAll("#grid .ph").forEach(el=>enquadrar(el,state.list[+el.dataset.i]));
   updateBulkUI();
   $("empty").hidden = list.length>0;
   $("favBtn").classList.toggle("on", state.onlyFav);
@@ -690,12 +691,12 @@ function render(){
     }
     if(e.target.closest("[data-select-photo]")){ e.stopPropagation(); const f=state.list[+e.target.closest("[data-select-photo]").dataset.selectPhoto]; const id=String(f.id); e.target.checked?selectedPhotos.add(id):selectedPhotos.delete(id); if(selectedPhotos.size===0) selectionMode=false; render(); return; }
     if(e.target.closest("[data-photo-desc]")){
-      e.stopPropagation(); const f=state.list[+e.target.closest("[data-photo-desc]").dataset.photoDesc]; const old=metaOf(f).desc; const value=prompt("Descrição da foto:",old); if(value===null) return; try{ await DB.collection("meta").doc(pidOf(f)).set({desc:value.trim()},{merge:true}); META[pidOf(f)]={...(META[pidOf(f)]||{}),desc:value.trim()}; if($("lb").classList.contains("open")) showMeta(f); render(); }catch(err){alert("Não foi possível salvar a descrição: "+(err.message||err));} return;
+      e.stopPropagation(); const f=state.list[+e.target.closest("[data-photo-desc]").dataset.photoDesc]; const old=metaOf(f).desc; const value=prompt("Descrição da foto:",old); if(value===null) return; try{ await salvarMeta(pidOf(f),{desc:value.trim()}); META[pidOf(f)]={...(META[pidOf(f)]||{}),desc:value.trim()}; if($("lb").classList.contains("open")) showMeta(f); render(); }catch(err){alert("Não foi possível salvar a descrição: "+(err.message||err));} return;
     }
     if(e.target.closest("[data-rename-photo]")){
       e.stopPropagation(); const f=state.list[+e.target.closest("[data-rename-photo]").dataset.renamePhoto];
       const nome=(prompt("Novo nome da foto:",photoTitle(f))||"").trim().slice(0,160); if(!nome||nome===photoTitle(f)) return;
-      try{ if(f.up) await DB.collection("fotos").doc(f.docId).update({titulo:nome}); else await DB.collection("meta").doc(pidOf(f)).set({titulo:nome},{merge:true}); META[pidOf(f)]={...(META[pidOf(f)]||{}),titulo:nome}; f.titulo=nome; f.orig=nome; render(); if($("lb").classList.contains("open")) openLb(cur); }catch(err){alert("Não foi possível renomear: "+(err.message||err));}
+      try{ if(f.up) await DB.collection("fotos").doc(f.docId).update({titulo:nome}); else await salvarMeta(pidOf(f),{titulo:nome}); META[pidOf(f)]={...(META[pidOf(f)]||{}),titulo:nome}; f.titulo=nome; f.orig=nome; render(); if($("lb").classList.contains("open")) openLb(cur); }catch(err){alert("Não foi possível renomear: "+(err.message||err));}
       return;
     }
     if(e.target.classList.contains("heart")){
@@ -835,14 +836,11 @@ document.querySelectorAll("[data-layout]").forEach(inp=>inp.onchange=async()=>{
     aplicarLayout(); msg.textContent="Foto salva.";
   }catch(err){ msg.textContent="Não foi possível salvar: "+(err.message||err); }
 });
-// Recentes e mais vistas da pasta aberta
-let VISTAS={};
+// Recentes da pasta aberta
 function destaques(p,esconder){
   const todas=p?inside(p):FOTOS;
   const quando=f=>f.criado||Date.parse(f.data)||0;
-  [["recw","sec_rec",[...todas].sort((a,b)=>quando(b)-quando(a))],
-   ["visw","sec_vis",todas.filter(f=>VISTAS[pidOf(f)]).sort((a,b)=>VISTAS[pidOf(b)]-VISTAS[pidOf(a)])]
-  ].forEach(([id,chave,arr])=>{
+  [["recw","sec_rec",[...todas].sort((a,b)=>quando(b)-quando(a))]].forEach(([id,chave,arr])=>{
     const box=$(id), lista=arr.slice(0,8);
     box.hidden=esconder||!lista.length;
     box.querySelector("h2").textContent=t(chave);
@@ -850,18 +848,24 @@ function destaques(p,esconder){
       const b=document.createElement("button"); b.type="button"; b.setAttribute("aria-label",photoTitle(f));
       const im=b.appendChild(document.createElement("img")); im.loading="lazy"; im.src=imgSrc(f); im.alt="";
       b.onclick=()=>{ state.list=lista; openLb(i); };
+      enquadrar(b,f);
       return b;
     }));
   });
 }
-function contarVista(f){
-  if(!DB) return;
-  const id=pidOf(f), n=(VISTAS[id]||0)+1;
-  Promise.resolve().then(()=>DB.collection("vistas").doc(id).set({n})).then(()=>{ VISTAS[id]=n; }).catch(e=>console.warn("vistas:",e.message||e));
-}
 // ao fechar a foto, devolve a lista da página
 new MutationObserver((m)=>{ if(m[0].oldValue?.includes("open")&&!$("lb").classList.contains("open")) render(); })
   .observe($("lb"),{attributes:true,attributeFilter:["class"],attributeOldValue:true});
+async function salvarMeta(id,v){
+  const tudo={...(META[id]||{}),...v};
+  await DB.collection("meta").doc(id).set(tudo,{merge:true});
+  META[id]=tudo;
+}
+function enquadrar(el,f){
+  const p=META[pidOf(f)]&&META[pidOf(f)].pos;
+  el.classList.toggle("adj",!!p);
+  if(p){ el.style.setProperty("--cover-x",p.x+"%"); el.style.setProperty("--cover-y",p.y+"%"); el.style.setProperty("--z",p.z); }
+}
 function updateBulkUI(){
   const visible=state.list||[], ids=visible.map(f=>String(f.id));
   const count=ids.filter(id=>selectedPhotos.has(id)).length;
@@ -893,7 +897,7 @@ $("bulkmove").onclick=async()=>{
     try{
       const fields={cat:dest.n[0],subcat:dest.n[1]||null,subsub:dest.n[2]||null,sub4:dest.n[3]||null,sub5:dest.n[4]||null};
       if(f.up) await DB.collection("fotos").doc(f.docId).update(fields);
-      else await DB.collection("meta").doc(pidOf(f)).set({movePath:{k:"c",n:dest.n}},{merge:true});
+      else await salvarMeta(pidOf(f),{movePath:{k:"c",n:dest.n}});
       selectedPhotos.delete(String(f.id));
     }catch(err){ errors.push(photoTitle(f)+": "+(err.message||err)); }
   }
@@ -903,8 +907,9 @@ let cur=0;
 function openLb(i){
   cur=(i+state.list.length)%state.list.length;
   const f=state.list[cur];
-  contarVista(f);
   const trail=(f.album?[f.album,f.sub]:[f.cat,f.subcat,f.subsub,f.sub4,f.sub5]).filter(Boolean).map(dn).join(" › ");
+  $("lbaj").hidden=!(UPA&&DB);
+  $("lbaj").onclick=e=>{ e.stopPropagation(); ajustar(imgSrc(f),"2/3",META[pidOf(f)]&&META[pidOf(f)].pos,async p=>{ await salvarMeta(pidOf(f),{pos:p}); const l=state.list; render(); state.list=l; }); };
   $("lbimg").src=imgSrc(f); $("lbimg").alt=photoTitle(f);
   $("lbcap").innerHTML=`${photoTitle(f)}<br><small>${trail} · ${f.data.split("-").reverse().join("/")}</small>`;
   $("lbdel").hidden=!(UPA&&DB); $("lbdel").dataset.sure="0"; $("lbdel").textContent=t("excluir");
@@ -975,7 +980,7 @@ $("lbedit").onclick=()=>{ const f=state.list[cur]; if(!f) return; const m=metaOf
 $("edcancel").onclick=()=>{ $("edform").hidden=true; };
 $("edsave").onclick=async()=>{
   const f=state.list[cur]; if(!f||!DB) return;
-  try{ await DB.collection("meta").doc(pidOf(f)).set({desc:$("eddesc").value.trim(),credito:$("edcred").value.trim()}); $("edform").hidden=true; }
+  try{ await salvarMeta(pidOf(f),{desc:$("eddesc").value.trim(),credito:$("edcred").value.trim()}); $("edform").hidden=true; }
   catch(e){ $("edmsg").textContent=t("erro"); }
 };
 $("fcsave").onclick=async()=>{
@@ -1064,7 +1069,6 @@ $("lbdel").onclick=async()=>{
         UPS=ups.sort((a,b)=>(a.criado-b.criado)||a.docId.localeCompare(b.docId)); rebuild(true);
       },()=>{});
       DB.collection("albuns").onSnapshot(snap=>{ ALBUNS=snap.docs.map(d=>({id:d.id, ...d.data()})); applyRoute(false); render(); },()=>{});
-      try{ DB.collection("vistas").onSnapshot(snap=>{ VISTAS={}; snap.docs.forEach(d=>{ VISTAS[d.id]=(d.data()||{}).n||0; }); render(); },()=>{}); }catch(e){}
       DB.collection("ocultas").onSnapshot(snap=>{ OCULT=new Set(snap.docs.map(d=>d.id)); rebuild(true); },()=>{});
       DB.collection("meta").onSnapshot(snap=>{ META={}; snap.docs.forEach(d=>{ META[d.id]=d.data()||{}; }); rebuild(true); const f=state.list&&state.list[cur]; if($("lb").classList.contains("open")&&f) showMeta(f); },()=>{});
       DB.collection("pastas").onSnapshot(snap=>{ PMETA={}; snap.docs.forEach(d=>{ PMETA[d.id]=d.data()||{}; }); rebuild(true); renderFolderCredit(); const f=state.list&&state.list[cur]; if($("lb").classList.contains("open")&&f) showMeta(f); },()=>{});
