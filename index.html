@@ -217,6 +217,7 @@ body:has(#userchip:not([hidden])) .menu .entrar{display:none}
 .grid{align-items:start}
 .grid .ph{aspect-ratio:auto;height:auto}
 .grid .ph img{width:100%;height:auto;aspect-ratio:auto;object-fit:contain}
+#tools2 input#q{width:170px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Gloock&display=swap">
 </head>
@@ -253,7 +254,7 @@ body:has(#userchip:not([hidden])) .menu .entrar{display:none}
   <nav class="menu" id="menu">
     <a href="#" data-i="inicio">Início</a><a class="entrar" href="login.html" data-i="entrar">Entrar</a><a href="#" data-ir="lista" data-i="lista">Lista de álbuns</a><a href="#" data-ir="ultimos" data-i="ultimos">Últimos envios</a><a href="#" data-ir="fav" data-i="favmenu">Favoritos</a><a href="#" data-ir="busca" data-i="pesquisar">Pesquisar</a><a href="#william-levy">William Levy</a>
   </nav>
-  <input type="search" id="hq" placeholder="Buscar fotos e álbuns…">
+  <input type="search" id="hq" hidden placeholder="Buscar fotos e álbuns…">
   <div id="head" hidden><div class="crumb" id="crumb"></div><h1 class="ftitle" id="ftitle"></h1>
     <p id="fdesc" style="margin:0 0 4px;color:var(--muted);font-family:system-ui,sans-serif;font-size:.95rem"></p>
     <p id="fcred" style="margin:0 0 4px;color:var(--muted);font-family:system-ui,sans-serif;font-size:.85rem"></p>
@@ -262,7 +263,7 @@ body:has(#userchip:not([hidden])) .menu .entrar{display:none}
   <div id="tools2"><div id="upwrap" hidden style="margin:10px 0 4px;font-family:system-ui,sans-serif"><input id="upsrc" maxlength="120" style="display:block;margin-bottom:8px;width:min(360px,100%);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit"><label class="btn ib" title="Enviar fotos" aria-label="Enviar fotos"><span aria-hidden="true">+</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01" /></svg><span data-i="enviar" hidden>Enviar fotos para este álbum</span><input type="file" id="upfile" accept="image/*" multiple hidden></label> <span id="upmsg" style="color:var(--muted);font-size:.85rem;margin-left:8px"></span></div>
   <div id="albwrap" hidden style="margin:10px 0"><button class="btn ib" type="button" id="albnew" title="Criar álbum" aria-label="Criar álbum"><span aria-hidden="true">+</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg></button> <button class="btn" type="button" id="albdel" hidden>Excluir álbum</button></div>
   <button class="btn" type="button" id="orgbtn" hidden>⇅ Organizar</button>
-  <div class="tools" id="tools"><input type="search" id="q" placeholder="Buscar por título…"><button class="btn" type="button" id="favBtn" title="Favoritas" aria-label="Favoritas">♥</button><button class="btn" type="button" id="allBtn" title="Limpar" aria-label="Limpar">✕</button></div>
+  <div class="tools" id="tools"><input type="search" id="q" placeholder="Buscar fotos e álbuns…"><button class="btn" type="button" id="favBtn" title="Favoritas" aria-label="Favoritas"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true" style="display:block"><path d="M12 21C5 15.5 3 12.5 3 9a4.8 4.8 0 0 1 9-2.4A4.8 4.8 0 0 1 21 9c0 3.500-2 6.500-9 12z"/></svg></button><button class="btn" type="button" id="allBtn" title="Limpar" aria-label="Limpar">✕</button></div>
   </div>
   <div id="cardswrap">
     <h2 id="cardsh">Categorias</h2>
@@ -444,7 +445,7 @@ const dn=n=>{ const a=N[n]; return a?(a[LI[LANG]]||n):n; };
 function applyLang(){
   document.documentElement.lang=LANG;
   document.querySelectorAll("[data-i]").forEach(e=>{ e.textContent=t(e.dataset.i); });
-  $("hq").placeholder=t("ph_hq"); $("q").placeholder=t("ph_q");
+  $("hq").placeholder=t("ph_hq"); $("q").placeholder=t("ph_hq");
   $("lang").value=LANG; $("langcode").textContent=LANG.toUpperCase();
   $("fcin").placeholder=t("ph_fc"); $("eddesc").placeholder=t("ph_desc"); $("edcred").placeholder=t("ph_cred"); $("upsrc").placeholder=t("ph_src");
   $("fcontato").innerHTML=t("contato")+' <a href="mailto:willevyacces@gmail.com">willevyacces@gmail.com</a>';
@@ -558,7 +559,7 @@ const SOC={
 function blk(k,tit){ return '<div class="socrow"><h3 class="sochead">'+tit+'</h3><div class="soc">'+SOC[k].map(r=>'<a href="'+r[2]+'" target="_blank" rel="noopener noreferrer" aria-label="'+NETNAME[r[0]]+'" title="'+NETNAME[r[0]]+'">'+ICON[r[0]]+'</a>').join("")+'</div></div>'; }
 function renderRedes(){ $("redes").innerHTML=blk("fan",t("fan")); }
 function renderPage(){
-  $("albwrap").hidden=true;
+  $("albwrap").hidden=true; $("tools").style.display="none";
   $("inicio").hidden=true; $("cardswrap").hidden=true; $("redes").hidden=true; $("hq").hidden=true; $("phwrap").hidden=true; $("none").hidden=true; $("upwrap").hidden=true;
   $("head").hidden=false;
   $("crumb").innerHTML='<a href="#">'+t("inicio")+'</a> › <span>William Levy</span>';
@@ -601,9 +602,9 @@ function render(){
   if(home&&qn) ks=allPaths(null).filter(x=>{const l=x.n[x.n.length-1]; return norm(l).includes(qn)||norm(dn(l)).includes(qn);});
   $("cardsh").hidden = !home; $("cardsh").textContent = t(home?(qn?"encontradas":"categorias"):"pastas");
   $("cardswrap").hidden = ks.length===0;
-  $("tools").style.display = home ? "none" : "";
+  $("tools").style.display = "";
   $("cards").innerHTML = ks.map(x=>card(x,home&&!!qn)).join("");
-  $("redes").hidden = !home; $("hq").hidden = !home;
+  $("redes").hidden = !home; $("hq").hidden = true;
   if(home) renderRedes();
   document.querySelectorAll("#cards .cat").forEach(b=>b.onclick=async e=>{
     const descEdit=e.target.closest("[data-folder-desc]");
@@ -904,7 +905,7 @@ document.querySelectorAll("[data-ir]").forEach(a=>a.onclick=e=>{
   history.pushState(null,"",location.pathname+location.search); applyRoute(false);
   const ir=a.dataset.ir;
   state.onlyFav=ir==="fav"; state.recent=ir==="ultimos"; render();
-  const alvo=$(ir==="lista"?"cardswrap":ir==="busca"?"hq":"phwrap");
+  const alvo=$(ir==="lista"?"cardswrap":ir==="busca"?"q":"phwrap");
   alvo.scrollIntoView({block:ir==="busca"?"center":"start"});
   if(ir==="busca") alvo.focus({preventScroll:true});
 });
