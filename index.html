@@ -71,7 +71,14 @@ h2{font-size:1.2rem;margin:32px 0 12px;border-bottom:0;padding-bottom:6px}
 .cat b{display:block;font-size:.95rem;color:#fff}
 .cat em{display:block;font-style:normal;font-size:.76rem;color:#e0e8ed;margin:4px 0;line-height:1.35}
 .cat .count{display:block;color:#c8d6df;font-size:.72rem;margin-top:5px}
-.cat.adj img{transform:scale(1.2);transform-origin:var(--cover-x,50%) var(--cover-y,50%)}
+.adj img{object-position:var(--cover-x,50%) var(--cover-y,50%);transform:scale(var(--z,1.2));transform-origin:var(--cover-x,50%) var(--cover-y,50%)}
+.moldura,.polaroid{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#ajdlg{width:min(380px,92vw);background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:14px;font-family:system-ui,sans-serif;text-align:center}
+#ajdlg::backdrop{background:#000c}
+#ajdlg .quadro{margin:10px auto;overflow:hidden;touch-action:none;cursor:grab;border-radius:8px}
+#ajdlg img{display:block;width:100%;height:100%;object-fit:cover}
+#ajdlg label{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+#ajdlg input{flex:1}
 .cat{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .cat.drag{outline:3px solid var(--acc);cursor:grabbing}
 .cat.drag .cat-info{opacity:.25}
@@ -162,15 +169,18 @@ body.organizando .ph img{height:100%;object-fit:cover}
 #capadlg img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px}
 body.lock #thumbs img{pointer-events:auto}
 #topo{text-align:center;margin:0 -16px}
-#topo img{display:block;margin:0 auto;width:min(520px,100%);max-height:520px;object-fit:cover;object-position:top;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.moldura{margin:0 auto;width:min(520px,100%);aspect-ratio:1;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.moldura img,.recorte img{display:block;width:100%;height:100%;object-fit:cover}
+.moldura:has(img[hidden]),.polaroid:has(img[hidden]){display:none}
 #topo h1{position:relative;margin:0 0 56px;padding-top:12px;font-weight:400;line-height:1}
-#topo img:not([hidden])+h1{margin-top:-90px}
+.moldura:has(img:not([hidden]))+h1{margin-top:-90px}
 #topo .g{display:block;font:clamp(4rem,22vw,9rem)/1 Gloock,Georgia,serif;color:var(--fg);opacity:.4}
 #topo .df{display:block;margin-top:-.75em;font:clamp(3rem,16vw,6.5rem)/1 Allura,cursive;color:var(--acc)}
 #topo .wl{display:block;font:600 .8rem system-ui,sans-serif;letter-spacing:.2em;color:var(--muted)}
 .intro{position:relative;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:center;background:var(--card);padding:24px 20px 44px;margin-bottom:44px;font:.85rem/1.7 system-ui,sans-serif;color:var(--muted)}
-.intro>div:not(#redes){flex:1 1 220px}
-.intro .polaroid{width:130px;aspect-ratio:4/5;object-fit:cover;border:7px solid #fff;border-bottom-width:24px;transform:rotate(-9deg);margin-top:-50px;box-shadow:0 6px 16px #0005}
+.intro>.texto{flex:1 1 220px}
+.intro .polaroid{width:130px;border:7px solid #fff;border-bottom-width:24px;transform:rotate(-9deg);margin-top:-50px;box-shadow:0 6px 16px #0005}
+.recorte{aspect-ratio:4/5;overflow:hidden}
 .intro #redes{position:absolute;right:16px;bottom:-26px}
 .intro #redes .socrow{margin:0}
 .intro #redes .sochead{display:none}
@@ -190,8 +200,8 @@ body:has(#userchip:not([hidden])) .menu .entrar{display:none}
 .cat .count,.ph .cap{font-size:.62rem}
 .ph .cap{padding:20px 5px 6px}
 .cat em,.ph .cap small{display:none}
-@media(min-width:900px){.cats,.grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}}
-@media(max-width:899px){.cat .rename-item,.ph .rename-item,.cat .folder-desc-option,.cat .cover-option,.item-option,.heart{width:22px;height:22px;padding:0;font-size:11px}.cat .cover-option{top:56px}.item-option{top:32px}.cat .cover-option svg{width:13px;height:13px}}
+@media(min-width:700px){.cats,.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}}
+@media(max-width:699px){.cat .rename-item,.ph .rename-item,.cat .folder-desc-option,.cat .cover-option,.item-option,.heart{width:22px;height:22px;padding:0;font-size:11px}.cat .cover-option{top:56px}.item-option{top:32px}.cat .cover-option svg{width:13px;height:13px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Gloock&display=swap">
 </head>
@@ -212,7 +222,7 @@ body:has(#userchip:not([hidden])) .menu .entrar{display:none}
 </header>
 <main>
   <div id="topo">
-    <img id="hdimg" src="header.png" alt="William Levy" onerror="this.hidden=true">
+    <div class="moldura" id="hdbox"><img id="hdimg" src="header.png" alt="William Levy" onerror="this.hidden=true"></div>
     <h1><span class="g">galeria</span><span class="df">de fotos</span><span class="wl">◆ WILLIAM LEVY</span></h1>
   </div>
   <div id="layoutbar" hidden>
@@ -221,8 +231,8 @@ body:has(#userchip:not([hidden])) .menu .entrar{display:none}
     <span id="layoutmsg" role="status"></span>
   </div>
   <section class="intro" id="inicio">
-    <img class="polaroid" id="plimg" src="polaroid.jpg" alt="" onerror="this.hidden=true">
-    <div><p data-i="boasvindas">Bem-vindo à galeria de fotos dedicada ao ator William Levy: eventos, bastidores, photoshoots, projetos e muito mais. Use a busca, marque suas favoritas e toque em qualquer imagem para ampliar.</p><p data-i="aviso">As imagens pertencem aos seus respectivos donos. Para pedir a remoção de alguma, fale com o fã-clube pelo e-mail no rodapé.</p></div>
+    <div class="polaroid" id="plbox"><div class="recorte"><img id="plimg" src="polaroid.jpg" alt="" onerror="this.hidden=true"></div></div>
+    <div class="texto"><p data-i="boasvindas">Bem-vindo à galeria de fotos dedicada ao ator William Levy: eventos, bastidores, photoshoots, projetos e muito mais. Use a busca, marque suas favoritas e toque em qualquer imagem para ampliar.</p><p data-i="aviso">As imagens pertencem aos seus respectivos donos. Para pedir a remoção de alguma, fale com o fã-clube pelo e-mail no rodapé.</p></div>
     <div id="redes"></div>
   </section>
   <nav class="menu" id="menu">
@@ -512,7 +522,7 @@ function card(p,sp){
   const key=route(p), saved=(PMETA[key]&&PMETA[key].desc)||"";
   const desc=saved||(sp&&p.n.length>1)?(saved||(p.n.slice(0,-1).map(dn).join(" › "))):descOf(p);
   const salvo=PMETA[key]&&PMETA[key].capaPos, pos=salvo||{x:50,y:50};
-  return `<button class="cat${salvo?" adj":""}" data-r="${key}" style="--cover-x:${Number(pos.x??50)}%;--cover-y:${Number(pos.y??50)}%"><img src="${imgSrc(cover)}" alt=""><div class="cat-info"><b>${folderName(p)}</b>${desc?`<em>${desc}</em>`:""}<span class="count">${fs.length} ${t(fs.length===1?"foto":"fotos")}</span></div>${UPA&&DB?`<span class="rename-item" data-rename-folder="${key}" role="button" tabindex="0" title="Renomear álbum">✎</span><span class="folder-desc-option" data-folder-desc="${key}" role="button" tabindex="0" title="Editar descrição">☰</span>${fs.length?`<span class="cover-option" data-capa="${key}" role="button" tabindex="0" title="Escolher capa" aria-label="Escolher capa"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01"/></svg></span>`:""}`:""}</button>`;
+  return `<button class="cat${salvo?" adj":""}" data-r="${key}" style="--z:${Number(pos.z)||1.2};--cover-x:${Number(pos.x??50)}%;--cover-y:${Number(pos.y??50)}%"><img src="${imgSrc(cover)}" alt=""><div class="cat-info"><b>${folderName(p)}</b>${desc?`<em>${desc}</em>`:""}<span class="count">${fs.length} ${t(fs.length===1?"foto":"fotos")}</span></div>${UPA&&DB?`<span class="rename-item" data-rename-folder="${key}" role="button" tabindex="0" title="Renomear álbum">✎</span><span class="folder-desc-option" data-folder-desc="${key}" role="button" tabindex="0" title="Editar descrição">☰</span>${fs.length?`<span class="cover-option" data-capa="${key}" role="button" tabindex="0" title="Escolher capa" aria-label="Escolher capa"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01"/></svg></span>`:""}`:""}</button>`;
 }
 // ===== REDES SOCIAIS =====
 const ICON={
@@ -663,33 +673,45 @@ function render(){
   });
   if(organizando) document.querySelectorAll("#grid .ph").forEach(arrastarFoto);
 }
-// Segure a capa e deslize para reposicionar; solte para salvar
-function arrastarCapa(b){
-  const abrir=b.onclick; let timer, ativo=false, moveu=false, x0, y0, ini, pos;
-  const ler=v=>parseFloat(b.style.getPropertyValue(v)), lim=n=>Math.round(Math.max(0,Math.min(100,n)));
-  b.onpointerdown=e=>{
+// Segurar abre a janela de ajuste (arrastar e zoom)
+function segurar(el,abrirAjuste){
+  let timer, x0, y0, segurou=false;
+  el.onpointerdown=e=>{
     if(e.button||e.target.closest("[data-rename-folder],[data-folder-desc],[data-capa]")) return;
-    moveu=false; x0=e.clientX; y0=e.clientY;
-    timer=setTimeout(()=>{ ativo=true; ini={x:ler("--cover-x"),y:ler("--cover-y")}; pos=ini; b.classList.add("drag","adj"); try{b.setPointerCapture(e.pointerId);}catch(x){} navigator.vibrate&&navigator.vibrate(30); },450);
+    segurou=false; x0=e.clientX; y0=e.clientY;
+    timer=setTimeout(()=>{ segurou=true; abrirAjuste(); },450);
   };
-  b.onpointermove=e=>{
-    const dx=e.clientX-x0, dy=e.clientY-y0;
-    if(!ativo){ if(Math.hypot(dx,dy)>8) clearTimeout(timer); return; }
-    moveu=true; pos={x:lim(ini.x-dx/b.clientWidth*100),y:lim(ini.y-dy/b.clientHeight*100)};
-    b.style.setProperty("--cover-x",pos.x+"%"); b.style.setProperty("--cover-y",pos.y+"%");
-  };
-  const fim=async()=>{
-    clearTimeout(timer); if(!ativo) return;
-    ativo=false; b.classList.remove("drag"); b.dataset.segurou="1"; setTimeout(()=>delete b.dataset.segurou,400);
-    if(!moveu) return;
+  el.onpointermove=e=>{ if(Math.hypot(e.clientX-x0,e.clientY-y0)>8) clearTimeout(timer); };
+  el.onpointerup=el.onpointercancel=el.onpointerleave=()=>clearTimeout(timer);
+  el.oncontextmenu=e=>e.preventDefault();
+  return ()=>segurou;
+}
+function arrastarCapa(b){
+  const abrir=b.onclick;
+  const segurou=segurar(b,()=>{
     const key=b.dataset.r;
-    try{ await salvarPasta(key,{capaPos:pos}); PMETA[key]={...(PMETA[key]||{}),capaPos:pos}; }
-    catch(err){ alert("Não foi possível salvar a posição: "+(err.message||err)); render(); }
-  };
-  b.onpointerup=fim; b.onpointercancel=fim;
-  b.addEventListener("touchmove",e=>{ if(ativo) e.preventDefault(); },{passive:false});
-  b.oncontextmenu=e=>e.preventDefault();
-  b.onclick=e=>{ if(b.dataset.segurou){ e.preventDefault(); return; } abrir.call(b,e); };
+    ajustar(b.querySelector("img").src,"2/3",PMETA[key]&&PMETA[key].capaPos,async p=>{ await salvarPasta(key,{capaPos:p}); render(); });
+  });
+  b.onclick=e=>{ if(segurou()){ e.preventDefault(); return; } abrir.call(b,e); };
+}
+function ajustar(src,proporcao,atual,salvar){
+  let d=$("ajdlg");
+  if(!d){ d=document.createElement("dialog"); d.id="ajdlg"; document.body.appendChild(d); }
+  const p={x:Number(atual?.x??50),y:Number(atual?.y??50),z:Number(atual?.z)||(atual?1.2:1)};
+  d.innerHTML='<strong>Arraste a foto e ajuste o zoom</strong><div class="quadro adj"><img alt="" draggable="false"></div><label>Zoom <input type="range" min="1" max="3" step="0.05"></label><button class="btn" type="button">Salvar</button> <button class="btn" type="button">Cancelar</button>';
+  const q=d.querySelector(".quadro"), zoom=d.querySelector("input"), [ok,nao]=d.querySelectorAll("button");
+  q.style.aspectRatio=proporcao; q.style.width=proporcao==="1"?"100%":"min(100%,240px)";
+  q.querySelector("img").src=src; zoom.value=p.z;
+  const pintar=()=>{ q.style.setProperty("--cover-x",p.x+"%"); q.style.setProperty("--cover-y",p.y+"%"); q.style.setProperty("--z",p.z); };
+  pintar(); zoom.oninput=()=>{ p.z=Number(zoom.value); pintar(); };
+  let ant=null;
+  const lim=n=>Math.max(0,Math.min(100,n));
+  q.onpointerdown=e=>{ ant=e; q.setPointerCapture(e.pointerId); };
+  q.onpointermove=e=>{ if(!ant) return; p.x=lim(p.x-(e.clientX-ant.clientX)/q.clientWidth*100); p.y=lim(p.y-(e.clientY-ant.clientY)/q.clientHeight*100); ant=e; pintar(); };
+  q.onpointerup=q.onpointercancel=()=>{ ant=null; };
+  nao.onclick=()=>d.close();
+  ok.onclick=async()=>{ try{ await salvar(p); d.close(); }catch(err){ alert("Não foi possível salvar o ajuste: "+(err.message||err)); } };
+  d.showModal();
 }
 let organizando=false;
 function ordenar(arr,key){
@@ -757,6 +779,12 @@ function aplicarLayout(){
     const im=$(id); if(!a||im.dataset.asset===a) return;
     im.dataset.asset=a; im.hidden=false; im.src=ASSET_URL(a);
   });
+  [["hdbox","hdimg","header","1"],["plbox","plimg","polaroid","4/5"]].forEach(([box,img,nome,prop])=>{
+    const el=$(box), pos=l[nome+"Pos"];
+    el.classList.toggle("adj",!!pos);
+    if(pos){ el.style.setProperty("--cover-x",pos.x+"%"); el.style.setProperty("--cover-y",pos.y+"%"); el.style.setProperty("--z",pos.z); }
+    if(UPA&&DB) segurar(el,()=>ajustar($(img).src,prop,(PMETA._layout||{})[nome+"Pos"],async p=>{ await salvarPasta("_layout",{[nome+"Pos"]:p}); aplicarLayout(); }));
+  });
 }
 document.querySelectorAll("[data-layout]").forEach(inp=>inp.onchange=async()=>{
   const file=inp.files[0]; inp.value="";
@@ -766,7 +794,7 @@ document.querySelectorAll("[data-layout]").forEach(inp=>inp.onchange=async()=>{
     const direto=/png|webp/.test(file.type)&&file.size<4e6;
     const blob=direto?file:(await shrink(file)).blob;
     const r=await UPA.upload(blob,{type:direto?file.type:"image/jpeg"});
-    await salvarPasta("_layout",{[inp.dataset.layout]:r.id});
+    await salvarPasta("_layout",{[inp.dataset.layout]:r.id,[inp.dataset.layout+"Pos"]:null});
     aplicarLayout(); msg.textContent="Foto salva.";
   }catch(err){ msg.textContent="Não foi possível salvar: "+(err.message||err); }
 });
