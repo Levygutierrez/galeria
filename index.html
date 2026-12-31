@@ -170,8 +170,8 @@ body.organizando .ph img{height:100%;object-fit:cover}
 body.lock #thumbs img{pointer-events:auto}
 #topo{text-align:center;margin:0 -16px}
 body{overflow-x:clip}
-.moldura{width:100vw;margin-left:calc(50% - 50vw);aspect-ratio:4/3;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}
-.moldura::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 68%,color-mix(in srgb,var(--acc) 20%,transparent) 88%,color-mix(in srgb,var(--bg) 75%,transparent))}
+.moldura{width:100vw;margin-left:calc(50% - 50vw);aspect-ratio:4/3;overflow:hidden;position:relative;}
+.moldura::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(23,34,51,0) 68%,#172233)}
 .moldura img,.recorte img{display:block;width:100%;height:100%;object-fit:cover}
 .moldura:has(img[hidden]),.polaroid:has(img[hidden]){display:none}
 #topo h1{position:relative;margin:0 0 56px;padding-top:12px;font-weight:400;line-height:1}
@@ -222,6 +222,12 @@ body:has(#userchip:not([hidden])) .menu .entrar{display:none}
 #cards .acoes:empty{display:none}
 #cards .acoes>span{position:static;display:flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0}
 @media(min-width:700px){.cathead{grid-template-columns:minmax(0,1fr) 140px 150px}#cards .cat{grid-template-columns:88px minmax(0,1fr) 140px 150px}#cards .mini{width:72px;margin-left:14px}#cards .cat-info{padding:24px 18px}#cards .cat-info b{font-size:.95rem}#cards .cat-info em{font-size:.8rem}}
+.destaque[hidden]{display:none!important}
+.destaque>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:18px}
+.destaque button{padding:0;border:0;background:none;cursor:pointer;aspect-ratio:2/3;overflow:hidden}
+.destaque img{display:block;width:100%;height:100%;object-fit:cover}
+.destaque button:nth-child(5){display:none}
+@media(min-width:700px){.destaque>div{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.destaque button:nth-child(5){display:block}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Gloock&display=swap">
 </head>
@@ -269,11 +275,13 @@ body:has(#userchip:not([hidden])) .menu .entrar{display:none}
   <button class="btn" type="button" id="orgbtn" hidden>⇅ Organizar</button>
   <div class="tools" id="tools"><input type="search" id="q" placeholder="Buscar por título…"><button class="btn" type="button" id="favBtn" title="Favoritas" aria-label="Favoritas">♥</button><button class="btn" type="button" id="allBtn" title="Limpar" aria-label="Limpar">✕</button></div>
   </div>
+  <div class="destaque" id="recw" hidden><h2></h2><div></div></div>
   <div id="cardswrap">
     <h2 id="cardsh">Categorias</h2>
     <div class="cats" id="cards"></div>
   </div>
   <section id="wlpage" hidden></section>
+  <div class="destaque" id="visw" hidden><h2></h2><div></div></div>
   <div id="phwrap">
     <h2 id="photoshead">Fotos recentes</h2>
     <div id="bulkbar" hidden style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-family:system-ui,sans-serif">
@@ -371,6 +379,8 @@ const D={
  col_alb1:["Álbum","Album","Álbum","Album"],
  col_alb:["Álbuns","Albums","Álbumes","Album"],
  col_img:["Imagens","Images","Imágenes","Immagini"],
+ sec_rec:["Fotos recentes","Recent photos","Fotos recientes","Foto recenti"],
+ sec_vis:["Fotos mais vistas","Most viewed photos","Fotos más vistas","Foto più viste"],
  ph_hq:["Buscar fotos e álbuns…","Search photos and albums…","Buscar fotos y álbumes…","Cerca foto e album…"],
  ph_q:["Buscar por título…","Search by title…","Buscar por título…","Cerca per titolo…"],
  fav:["♥ Favoritas","♥ Favorites","♥ Favoritas","♥ Preferite"],
@@ -564,7 +574,7 @@ function blk(k,tit){ return '<div class="socrow"><h3 class="sochead">'+tit+'</h3
 function renderRedes(){ $("redes").innerHTML=blk("fan",t("fan")); }
 function renderPage(){
   $("albwrap").hidden=true;
-  $("inicio").hidden=true; $("cardswrap").hidden=true; $("redes").hidden=true; $("hq").hidden=true; $("phwrap").hidden=true; $("none").hidden=true; $("upwrap").hidden=true;
+  $("inicio").hidden=true; $("cardswrap").hidden=true; $("redes").hidden=true; $("hq").hidden=true; $("recw").hidden=true; $("visw").hidden=true; $("phwrap").hidden=true; $("none").hidden=true; $("upwrap").hidden=true;
   $("head").hidden=false;
   $("crumb").innerHTML='<a href="#">'+t("inicio")+'</a> › <span>William Levy</span>';
   $("ftitle").textContent="William Levy";
@@ -628,6 +638,7 @@ function render(){
   if($("cards").querySelector(".cat")) $("cards").insertAdjacentHTML("afterbegin",`<div class="cathead"><span>${t(home?"col_cat":"col_alb1")}</span><span>${t("col_alb")}</span><span>${t("col_img")}</span></div>`);
   if(UPA&&DB) document.querySelectorAll("#cards .cat").forEach(arrastarCapa);
   const q=norm(state.q.trim()), filtering=!!q||state.onlyFav||!!state.recent;
+  destaques(home?null:p,filtering);
   let list = home ? FOTOS : (filtering ? inside(p) : inside(p).filter(f=>lv(f,p.k).length===p.n.length));
   list = list.filter(f=>(!q||norm(lv(f,f.album?"a":"c").join(" ")+" "+photoTitle(f)).includes(q))&&(!state.onlyFav||favs.has(String(f.id))));
   if(home && !filtering) list=[];
@@ -823,6 +834,33 @@ document.querySelectorAll("[data-layout]").forEach(inp=>inp.onchange=async()=>{
     aplicarLayout(); msg.textContent="Foto salva.";
   }catch(err){ msg.textContent="Não foi possível salvar: "+(err.message||err); }
 });
+// Recentes e mais vistas da pasta aberta
+let VISTAS={};
+function destaques(p,esconder){
+  const todas=p?inside(p):FOTOS;
+  const quando=f=>f.criado||Date.parse(f.data)||0;
+  [["recw","sec_rec",[...todas].sort((a,b)=>quando(b)-quando(a))],
+   ["visw","sec_vis",todas.filter(f=>VISTAS[pidOf(f)]).sort((a,b)=>VISTAS[pidOf(b)]-VISTAS[pidOf(a)])]
+  ].forEach(([id,chave,arr])=>{
+    const box=$(id), lista=arr.slice(0,5);
+    box.hidden=esconder||!lista.length;
+    box.querySelector("h2").textContent=t(chave);
+    box.querySelector("div").replaceChildren(...lista.map((f,i)=>{
+      const b=document.createElement("button"); b.type="button"; b.setAttribute("aria-label",photoTitle(f));
+      const im=b.appendChild(document.createElement("img")); im.loading="lazy"; im.src=imgSrc(f); im.alt="";
+      b.onclick=()=>{ state.list=lista; openLb(i); };
+      return b;
+    }));
+  });
+}
+function contarVista(f){
+  if(!DB) return;
+  const id=pidOf(f), n=(VISTAS[id]||0)+1;
+  Promise.resolve().then(()=>DB.collection("vistas").doc(id).set({n})).then(()=>{ VISTAS[id]=n; }).catch(e=>console.warn("vistas:",e.message||e));
+}
+// ao fechar a foto, devolve a lista da página
+new MutationObserver((m)=>{ if(m[0].oldValue?.includes("open")&&!$("lb").classList.contains("open")) render(); })
+  .observe($("lb"),{attributes:true,attributeFilter:["class"],attributeOldValue:true});
 function updateBulkUI(){
   const visible=state.list||[], ids=visible.map(f=>String(f.id));
   const count=ids.filter(id=>selectedPhotos.has(id)).length;
@@ -864,6 +902,7 @@ let cur=0;
 function openLb(i){
   cur=(i+state.list.length)%state.list.length;
   const f=state.list[cur];
+  contarVista(f);
   const trail=(f.album?[f.album,f.sub]:[f.cat,f.subcat,f.subsub,f.sub4,f.sub5]).filter(Boolean).map(dn).join(" › ");
   $("lbimg").src=imgSrc(f); $("lbimg").alt=photoTitle(f);
   $("lbcap").innerHTML=`${photoTitle(f)}<br><small>${trail} · ${f.data.split("-").reverse().join("/")}</small>`;
@@ -1024,6 +1063,7 @@ $("lbdel").onclick=async()=>{
         UPS=ups.sort((a,b)=>(a.criado-b.criado)||a.docId.localeCompare(b.docId)); rebuild(true);
       },()=>{});
       DB.collection("albuns").onSnapshot(snap=>{ ALBUNS=snap.docs.map(d=>({id:d.id, ...d.data()})); applyRoute(false); render(); },()=>{});
+      try{ DB.collection("vistas").onSnapshot(snap=>{ VISTAS={}; snap.docs.forEach(d=>{ VISTAS[d.id]=(d.data()||{}).n||0; }); render(); },()=>{}); }catch(e){}
       DB.collection("ocultas").onSnapshot(snap=>{ OCULT=new Set(snap.docs.map(d=>d.id)); rebuild(true); },()=>{});
       DB.collection("meta").onSnapshot(snap=>{ META={}; snap.docs.forEach(d=>{ META[d.id]=d.data()||{}; }); rebuild(true); const f=state.list&&state.list[cur]; if($("lb").classList.contains("open")&&f) showMeta(f); },()=>{});
       DB.collection("pastas").onSnapshot(snap=>{ PMETA={}; snap.docs.forEach(d=>{ PMETA[d.id]=d.data()||{}; }); rebuild(true); renderFolderCredit(); const f=state.list&&state.list[cur]; if($("lb").classList.contains("open")&&f) showMeta(f); },()=>{});
