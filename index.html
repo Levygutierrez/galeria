@@ -218,6 +218,7 @@ body:has(#userchip:not([hidden])) .menu .entrar{display:none}
 .grid .ph{aspect-ratio:auto;height:auto}
 .grid .ph img{width:100%;height:auto;aspect-ratio:auto;object-fit:contain}
 #tools2 input#q{width:170px}
+#tools:not(.aberta)>:not(#abrirBusca){display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Gloock&display=swap">
 </head>
@@ -263,7 +264,7 @@ body:has(#userchip:not([hidden])) .menu .entrar{display:none}
   <div id="tools2"><div id="upwrap" hidden style="margin:10px 0 4px;font-family:system-ui,sans-serif"><input id="upsrc" maxlength="120" style="display:block;margin-bottom:8px;width:min(360px,100%);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit"><label class="btn ib" title="Enviar fotos" aria-label="Enviar fotos"><span aria-hidden="true">+</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01" /></svg><span data-i="enviar" hidden>Enviar fotos para este álbum</span><input type="file" id="upfile" accept="image/*" multiple hidden></label> <span id="upmsg" style="color:var(--muted);font-size:.85rem;margin-left:8px"></span></div>
   <div id="albwrap" hidden style="margin:10px 0"><button class="btn ib" type="button" id="albnew" title="Criar álbum" aria-label="Criar álbum"><span aria-hidden="true">+</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg></button> <button class="btn" type="button" id="albdel" hidden>Excluir álbum</button></div>
   <button class="btn" type="button" id="orgbtn" hidden>⇅ Organizar</button>
-  <div class="tools" id="tools"><input type="search" id="q" placeholder="Buscar fotos e álbuns…"><button class="btn" type="button" id="favBtn" title="Favoritas" aria-label="Favoritas"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true" style="display:block"><path d="M12 21C5 15.5 3 12.5 3 9a4.8 4.8 0 0 1 9-2.4A4.8 4.8 0 0 1 21 9c0 3.500-2 6.500-9 12z"/></svg></button><button class="btn" type="button" id="allBtn" title="Limpar" aria-label="Limpar">✕</button></div>
+  <div class="tools" id="tools"><button class="btn" type="button" id="abrirBusca" data-i="buscar" aria-expanded="false" aria-controls="q">Buscar</button><input type="search" id="q" placeholder="Buscar fotos e álbuns…"><button class="btn" type="button" id="favBtn" title="Favoritas" aria-label="Favoritas"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true" style="display:block"><path d="M12 21C5 15.5 3 12.5 3 9a4.8 4.8 0 0 1 9-2.4A4.8 4.8 0 0 1 21 9c0 3.500-2 6.500-9 12z"/></svg></button><button class="btn" type="button" id="allBtn" title="Limpar" aria-label="Limpar">✕</button></div>
   </div>
   <div id="cardswrap">
     <h2 id="cardsh">Categorias</h2>
@@ -367,6 +368,7 @@ const D={
  col_alb1:["Álbum","Album","Álbum","Album"],
  col_alb:["Álbuns","Albums","Álbumes","Album"],
  col_img:["Imagens","Images","Imágenes","Immagini"],
+ buscar:["Buscar","Search","Buscar","Cerca"],
  ph_hq:["Buscar fotos e álbuns…","Search photos and albums…","Buscar fotos y álbumes…","Cerca foto e album…"],
  ph_q:["Buscar por título…","Search by title…","Buscar por título…","Cerca per titolo…"],
  fav:["♥ Favoritas","♥ Favorites","♥ Favoritas","♥ Preferite"],
@@ -905,16 +907,22 @@ document.querySelectorAll("[data-ir]").forEach(a=>a.onclick=e=>{
   history.pushState(null,"",location.pathname+location.search); applyRoute(false);
   const ir=a.dataset.ir;
   state.onlyFav=ir==="fav"; state.recent=ir==="ultimos"; render();
+  abrirBusca(ir==="busca"||ir==="fav");
   const alvo=$(ir==="lista"?"cardswrap":ir==="busca"?"q":"phwrap");
   alvo.scrollIntoView({block:ir==="busca"?"center":"start"});
   if(ir==="busca") alvo.focus({preventScroll:true});
 });
+function abrirBusca(sim){ $("tools").classList.toggle("aberta",sim); $("abrirBusca").setAttribute("aria-expanded",sim); }
+$("abrirBusca").onclick=()=>{
+  const sim=!$("tools").classList.contains("aberta"); abrirBusca(sim);
+  if(sim) $("q").focus(); else { state.q=""; state.onlyFav=false; $("q").value=""; render(); }
+};
 $("favBtn").onclick=()=>{state.onlyFav=!state.onlyFav;render();};
 $("allBtn").onclick=()=>{state.recent=false;state.q="";state.onlyFav=false;$("q").value="";$("hq").value="";render();};
 // Cada pasta é uma página com link próprio (#nome)
 function currentHash(){ try{ return decodeURIComponent(location.hash.slice(1)); }catch(e){ return ""; } }
 function applyRoute(first){
-  state.recent=false;
+  state.recent=false; abrirBusca(false);
   const h=currentHash(), p=h ? (allPaths(null).find(x=>route(x)===h)||null) : null;
   if(h==="william-levy"){ state.path=null; state.page="wl"; state.q=""; state.onlyFav=false; $("q").value=""; $("hq").value=""; render(); window.scrollTo(0,0); return; }
   if(p||h===""){ state.page=null; state.path=p; state.q=""; state.onlyFav=false; $("q").value=""; $("hq").value=""; render(); window.scrollTo(0,0); if(p) $("menu").scrollIntoView({behavior:"instant"}); }
