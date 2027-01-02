@@ -219,6 +219,7 @@ body:has(#userchip:not([hidden])) .menu .entrar{display:none}
 .grid .ph img{width:100%;height:auto;aspect-ratio:auto;object-fit:contain}
 #tools2 input#q{width:170px}
 #tools:not(.aberta)>:not(#abrirBusca){display:none!important}
+body.lock .moldura,body.lock .polaroid,body.lock .recorte,body.lock .ph,body.lock .cat,body.lock #lbbox,body.lock #thumbs,body.lock dialog img,body.lock #thumbs img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Gloock&display=swap">
 </head>
@@ -961,7 +962,7 @@ $("fcsave").onclick=async()=>{
 const PROTECAO={menu:true,marca:false};
 document.body.classList.toggle("lock",PROTECAO.menu);
 document.body.classList.toggle("nowm",!PROTECAO.marca);
-document.addEventListener("contextmenu",e=>{ if(PROTECAO.menu && e.target.closest && e.target.closest(".ph,.cat,#lb")) e.preventDefault(); });
+document.addEventListener("contextmenu",e=>{ if(PROTECAO.menu && e.target.closest && e.target.closest("img,.ph,.cat,#lb,#topo,.moldura,.polaroid,dialog")) e.preventDefault(); });
 document.addEventListener("dragstart",e=>{ if(PROTECAO.menu && e.target.tagName==="IMG") e.preventDefault(); });
 function rebuild(r){
   FOTOS.length=0;
