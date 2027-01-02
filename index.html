@@ -220,6 +220,20 @@ body:has(#userchip:not([hidden])) .menu .entrar{display:none}
 #tools2 input#q{width:170px}
 #tools:not(.aberta)>:not(#abrirBusca){display:none!important}
 body.lock .moldura,body.lock .polaroid,body.lock .recorte,body.lock .ph,body.lock .cat,body.lock #lbbox,body.lock #thumbs,body.lock dialog img,body.lock #thumbs img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+/* abaixo da foto: visual minimalista */
+.lbacoes{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:12px}
+#lb .lbacoes .btn{background:transparent;border:0;border-radius:999px;padding:7px 12px;font:500 .78rem system-ui,sans-serif;color:#b9c1c8}
+#lb .lbacoes .btn:hover{background:#ffffff14;color:#fff}
+#lb #lbdel{color:#e8919f}
+#lb .lbacoes [hidden]{display:none}
+#lb input:not([type=file]):not(#edcred){box-sizing:border-box;width:100%;min-width:0;height:40px;padding:0 16px;border:1px solid #ffffff1f;border-radius:999px;background:#ffffff0a;color:#fff;font:400 16px system-ui,sans-serif}
+#lb input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+#lb>div:not(#lbbox):not(#thumbs):not(.lbacoes):not(#edform){width:min(480px,100%);margin-top:14px;text-align:left}
+#lb :has(>input+button):not(#edform){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 8px;align-items:center}
+#lb :has(>input+button):not(#edform)>*{grid-column:1/-1;margin:0}
+#lb :has(>input+button):not(#edform)>input:has(+button){grid-column:1}
+#lb :has(>input+button):not(#edform)>input+button{grid-column:2;justify-self:end}
+#lb>div:not(.lbacoes):not(#edform):not(#thumbs) button:not(.nb){height:40px;padding:0 16px;border:1px solid #ffffff1f;border-radius:999px;background:transparent;color:#fff;font:600 .8rem system-ui,sans-serif;justify-self:start;cursor:pointer}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Gloock&display=swap">
 </head>
@@ -295,14 +309,15 @@ body.lock .moldura,body.lock .polaroid,body.lock .recorte,body.lock .ph,body.loc
   <div id="lbbox"><img id="lbimg" alt=""><span class="wm"></span></div>
   <button class="nb" id="next" aria-label="Próxima">›</button>
   <div id="thumbs"></div>
-  <p id="lbcap"></p><button class="btn" type="button" id="lblink" style="margin-top:10px">Copiar link da foto</button><p id="lbdesc" hidden style="max-width:520px;font-size:.9rem"></p><p id="lbcred" hidden style="font-size:.8rem;opacity:.85"></p>
-  <button class="btn" id="lbedit" data-i="editar" hidden style="margin-top:10px">Editar descrição e crédito</button>
+  <p id="lbcap"></p><p id="lbdesc" hidden style="max-width:520px;font-size:.9rem"></p><p id="lbcred" hidden style="font-size:.8rem;opacity:.85"></p>
+  
+  <div class="lbacoes"><button class="btn" type="button" id="lblink">Copiar link da foto</button><button class="btn" id="lbedit" data-i="editar" hidden>Editar descrição e crédito</button><button class="btn" id="lbdel" hidden>Excluir foto</button></div>
   <div id="edform" hidden style="width:min(520px,100%);margin-top:8px;font-family:system-ui,sans-serif">
     <textarea id="eddesc" maxlength="300" rows="3" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit"></textarea>
     <input id="edcred" maxlength="120" style="width:100%;margin:6px 0;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit">
     <button class="btn" id="edsave" data-i="salvar">Salvar</button> <button class="btn" id="edcancel" data-i="cancelar">Cancelar</button> <span id="edmsg" style="font-size:.8rem;color:#fff"></span>
   </div>
-  <button class="btn" id="lbdel" hidden style="margin-top:10px">Excluir foto</button> <button class="btn" type="button" id="lbaj" hidden style="margin-top:10px">Ajustar enquadramento</button>
+  <button class="btn" type="button" id="lbaj" hidden style="margin-top:10px">Ajustar enquadramento</button>
 </div>
 
 <script src="fotos.js"></script>
@@ -370,6 +385,8 @@ const D={
  col_alb:["Álbuns","Albums","Álbumes","Album"],
  col_img:["Imagens","Images","Imágenes","Immagini"],
  buscar:["Buscar","Search","Buscar","Cerca"],
+ copiar:["Copiar link","Copy link","Copiar enlace","Copia link"],
+ copiado:["Link copiado","Link copied","Enlace copiado","Link copiato"],
  ph_hq:["Buscar fotos e álbuns…","Search photos and albums…","Buscar fotos y álbumes…","Cerca foto e album…"],
  ph_q:["Buscar por título…","Search by title…","Buscar por título…","Cerca per titolo…"],
  fav:["♥ Favoritas","♥ Favorites","♥ Favoritas","♥ Preferite"],
@@ -900,7 +917,7 @@ function openLb(i){
   const url="#foto-"+encodeURIComponent(pidOf(f));
   if(location.hash.startsWith("#foto-")) history.replaceState(history.state,"",url);
   else history.pushState({foto:1},"",url);
-  naFoto=true; $("lblink").textContent="Copiar link da foto";
+  naFoto=true; $("lblink").textContent=t("copiar");
   $("lb").classList.add("open"); $("lb").scrollTop=0;
   const th=$("thumbs");
   th.replaceChildren(...state.list.map((x,n)=>{
@@ -915,7 +932,7 @@ function openLb(i){
 }
 $("close").onclick=()=>fecharFoto();
 $("lblink").onclick=async()=>{
-  try{ await navigator.clipboard.writeText(location.href); $("lblink").textContent="Link copiado"; }
+  try{ await navigator.clipboard.writeText(location.href); $("lblink").textContent=t("copiado"); }
   catch(e){ $("lblink").textContent=location.href; }
 };
 $("prev").onclick=()=>openLb(cur-1);
