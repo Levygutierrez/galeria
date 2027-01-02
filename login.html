@@ -80,12 +80,14 @@ form{display:flex;flex-direction:column;gap:18px}
   .panel{padding:64px 48px}
 }
 @media(max-width:480px){.head h1{font-size:34px}.panel{padding-top:68px}}
+.visual,.visual img{pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
+<script>document.addEventListener("contextmenu",e=>{const v=document.querySelector(".visual").getBoundingClientRect();if(e.clientX>=v.left&&e.clientX<v.right&&e.clientY>=v.top&&e.clientY<v.bottom&&v.width)e.preventDefault();});</script>
 <label class="langbtn" title="Idioma"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></svg><span id="langcode">ES</span><select id="lang" aria-label="Idioma"><option value="es">Español</option><option value="pt">Português</option><option value="en">English</option><option value="it">Italiano</option></select></label>
-<figure class="visual" aria-hidden="true">
-  <img src="img/login-lightbox.jpg" alt="">
+<figure class="visual" aria-hidden="true" oncontextmenu="return false" ondragstart="return false">
+  <img src="img/login-lightbox.jpg" alt="" draggable="false">
   <figcaption>
     <span class="frame-no">Galeria · Archivo</span>
     <p class="mark">Galeria <em>William Levy</em></p>
