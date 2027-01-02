@@ -97,7 +97,7 @@ input[type=search]{flex:1;min-width:180px;padding:10px 12px;border-radius:8px;bo
 .heart.on{color:#1FA2BF}
 .empty{color:var(--muted);font-family:system-ui,sans-serif;padding:20px 0}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;z-index:20;flex-direction:column;align-items:center;justify-content:center;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
-#lb.open{display:flex}
+#lb.open{display:flex;background:var(--bg);color:var(--text,#fff)}
 #lb img{max-width:100%;max-height:55vh;border-radius:6px}
 #lb{overflow-y:auto}
 #lb p{color:#fff;font-family:system-ui,sans-serif;margin:12px 0 0;text-align:center}
@@ -290,12 +290,12 @@ body.lock .moldura,body.lock .polaroid,body.lock .recorte,body.lock .ph,body.loc
 <footer data-i="rodape">Galeria de fãs, sem fins lucrativos. Não somos donos das imagens publicadas, a não ser que seja declarado o contrário; caso queira alguma removida, entre em contato para que seja retirada prontamente.</footer>
 
 <div id="lb" role="dialog" aria-label="Visualizador">
-  <button id="close" aria-label="Fechar">×</button>
+  <button id="close" aria-label="Fechar">←</button>
   <button class="nb" id="prev" aria-label="Anterior">‹</button>
   <div id="lbbox"><img id="lbimg" alt=""><span class="wm"></span></div>
   <button class="nb" id="next" aria-label="Próxima">›</button>
   <div id="thumbs"></div>
-  <p id="lbcap"></p><p id="lbdesc" hidden style="max-width:520px;font-size:.9rem"></p><p id="lbcred" hidden style="font-size:.8rem;opacity:.85"></p>
+  <p id="lbcap"></p><button class="btn" type="button" id="lblink" style="margin-top:10px">Copiar link da foto</button><p id="lbdesc" hidden style="max-width:520px;font-size:.9rem"></p><p id="lbcred" hidden style="font-size:.8rem;opacity:.85"></p>
   <button class="btn" id="lbedit" data-i="editar" hidden style="margin-top:10px">Editar descrição e crédito</button>
   <div id="edform" hidden style="width:min(520px,100%);margin-top:8px;font-family:system-ui,sans-serif">
     <textarea id="eddesc" maxlength="300" rows="3" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit"></textarea>
@@ -869,6 +869,24 @@ $("bulkmove").onclick=async()=>{
   $("movetarget").value=""; selectionMode=false; render(); alert(errors.length?"Algumas fotos não puderam ser movidas:\n"+errors.join("\n"):"Fotos movidas com sucesso.");
 };
 let cur=0;
+// Cada foto tem o próprio endereço (#foto-id)
+let rota="", naFoto=false, esperando="";
+function fecharFoto(){
+  if(!$("lb").classList.contains("open")) return;
+  if(history.state&&history.state.foto){ history.back(); return; }
+  const h=state.path?route(state.path):"";
+  history.replaceState(null,"",location.pathname+location.search+(h?"#"+encodeURIComponent(h):""));
+  rota=h; naFoto=false; $("lb").classList.remove("open");
+}
+function abrirDoLink(){
+  const f=esperando&&FOTOS.find(x=>pidOf(x)===esperando); if(!f) return;
+  esperando="";
+  const k=f.album?"a":"c", dir=route({k,n:lv(f,k)});
+  state.page=null; state.path=allPaths(null).find(x=>route(x)===dir)||null; state.q=""; state.onlyFav=false; render();
+  let i=state.list.findIndex(x=>pidOf(x)===pidOf(f));
+  if(i<0){ state.list=[f]; i=0; }
+  openLb(i);
+}
 function openLb(i){
   cur=(i+state.list.length)%state.list.length;
   const f=state.list[cur];
@@ -879,7 +897,11 @@ function openLb(i){
   $("lbcap").innerHTML=`${photoTitle(f)}<br><small>${trail} · ${f.data.split("-").reverse().join("/")}</small>`;
   $("lbdel").hidden=!(UPA&&DB); $("lbdel").dataset.sure="0"; $("lbdel").textContent=t("excluir");
   showMeta(f);
-  $("lb").classList.add("open");
+  const url="#foto-"+encodeURIComponent(pidOf(f));
+  if(location.hash.startsWith("#foto-")) history.replaceState(history.state,"",url);
+  else history.pushState({foto:1},"",url);
+  naFoto=true; $("lblink").textContent="Copiar link da foto";
+  $("lb").classList.add("open"); $("lb").scrollTop=0;
   const th=$("thumbs");
   th.replaceChildren(...state.list.map((x,n)=>{
     const im=document.createElement("img");
@@ -891,12 +913,16 @@ function openLb(i){
   const on=th.children[cur];
   th.scrollLeft=on.offsetLeft-(th.clientWidth-on.clientWidth)/2;
 }
-$("close").onclick=()=>$("lb").classList.remove("open");
+$("close").onclick=()=>fecharFoto();
+$("lblink").onclick=async()=>{
+  try{ await navigator.clipboard.writeText(location.href); $("lblink").textContent="Link copiado"; }
+  catch(e){ $("lblink").textContent=location.href; }
+};
 $("prev").onclick=()=>openLb(cur-1);
 $("next").onclick=()=>openLb(cur+1);
 document.addEventListener("keydown",e=>{
   if(!$("lb").classList.contains("open")) return;
-  if(e.key==="Escape") $("lb").classList.remove("open");
+  if(e.key==="Escape") fecharFoto();
   if(e.key==="ArrowLeft") openLb(cur-1);
   if(e.key==="ArrowRight") openLb(cur+1);
 });
@@ -923,8 +949,12 @@ $("allBtn").onclick=()=>{state.recent=false;state.q="";state.onlyFav=false;$("q"
 // Cada pasta é uma página com link próprio (#nome)
 function currentHash(){ try{ return decodeURIComponent(location.hash.slice(1)); }catch(e){ return ""; } }
 function applyRoute(first){
-  state.recent=false; abrirBusca(false);
-  const h=currentHash(), p=h ? (allPaths(null).find(x=>route(x)===h)||null) : null;
+  const h=currentHash();
+  if(h.startsWith("foto-")){ esperando=h.slice(5); abrirDoLink(); return; }
+  esperando=""; $("lb").classList.remove("open");
+  if(naFoto){ naFoto=false; if(h===rota) return; }
+  rota=h; state.recent=false; abrirBusca(false);
+  const p=h ? (allPaths(null).find(x=>route(x)===h)||null) : null;
   if(h==="william-levy"){ state.path=null; state.page="wl"; state.q=""; state.onlyFav=false; $("q").value=""; $("hq").value=""; render(); window.scrollTo(0,0); return; }
   if(p||h===""){ state.page=null; state.path=p; state.q=""; state.onlyFav=false; $("q").value=""; $("hq").value=""; render(); window.scrollTo(0,0); if(p) $("menu").scrollIntoView({behavior:"instant"}); }
   else if(first){ state.page=null; state.path=null; render(); }
@@ -1028,7 +1058,7 @@ $("lbdel").onclick=async()=>{
   if(!f||!UPA||!DB) return;
   if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent=t("confirma"); return; }
   try{ if(f.up){ await DB.collection("fotos").doc(f.docId).delete(); await UPA.delete(f.asset); } else { await DB.collection("ocultas").doc(String(f.id)).set({oculta:true}); } }catch(e){}
-  $("lb").classList.remove("open");
+  fecharFoto();
 };
 (async()=>{
   render();
@@ -1037,12 +1067,12 @@ $("lbdel").onclick=async()=>{
     try{
       DB.collection("fotos").onSnapshot(snap=>{
         const ups=snap.docs.map(d=>{ const x=d.data()||{}; return {id:"u_"+d.id,docId:d.id,titulo:x.titulo||"Foto",orig:x.titulo||"",cat:x.cat,subcat:x.subcat,subsub:x.subsub,sub4:x.sub4,sub5:x.sub5,w:x.w||800,h:x.h||600,data:x.data||"2026-01-01",src:ASSET_URL(x.asset),asset:x.asset,up:true,criado:x.criado||0,credito:x.credito||"",desc:x.desc||""}; });
-        UPS=ups.sort((a,b)=>(a.criado-b.criado)||a.docId.localeCompare(b.docId)); rebuild(true);
+        UPS=ups.sort((a,b)=>(a.criado-b.criado)||a.docId.localeCompare(b.docId)); rebuild(true); abrirDoLink();
       },()=>{});
       DB.collection("albuns").onSnapshot(snap=>{ ALBUNS=snap.docs.map(d=>({id:d.id, ...d.data()})); applyRoute(false); render(); },()=>{});
       DB.collection("ocultas").onSnapshot(snap=>{ OCULT=new Set(snap.docs.map(d=>d.id)); rebuild(true); },()=>{});
       DB.collection("meta").onSnapshot(snap=>{ META={}; snap.docs.forEach(d=>{ META[d.id]=d.data()||{}; }); rebuild(true); const f=state.list&&state.list[cur]; if($("lb").classList.contains("open")&&f) showMeta(f); },()=>{});
-      DB.collection("pastas").onSnapshot(snap=>{ PMETA={}; snap.docs.forEach(d=>{ PMETA[d.id]=d.data()||{}; }); rebuild(true); renderFolderCredit(); const f=state.list&&state.list[cur]; if($("lb").classList.contains("open")&&f) showMeta(f); },()=>{});
+      DB.collection("pastas").onSnapshot(snap=>{ PMETA={}; snap.docs.forEach(d=>{ PMETA[d.id]=d.data()||{}; }); rebuild(true); abrirDoLink(); renderFolderCredit(); const f=state.list&&state.list[cur]; if($("lb").classList.contains("open")&&f) showMeta(f); },()=>{});
     }catch(e){}
   }
   render();
